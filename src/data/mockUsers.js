@@ -1,0 +1,50 @@
+export const MOCK_USERS = [
+  {
+    id: "user-guest",
+    name: "Rahul Sharma",
+    email: "rahul.sharma@example.com",
+    role: "guest",
+    avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80",
+    phone: "+91 98765 43210",
+    city: "Bengaluru",
+    joinedDate: "March 2023",
+    verified: true,
+    drivingLicenseNumber: "KA-01-20210084920",
+    rating: 4.95,
+    tripsCount: 14,
+    savedCarIds: ["car-1", "car-3", "car-8"]
+  },
+  {
+    id: "host-1",
+    name: "Vikramaditya Rao",
+    email: "vikram.rao@example.com",
+    role: "host",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
+    phone: "+91 99887 76655",
+    city: "Bengaluru",
+    joinedDate: "January 2022",
+    verified: true,
+    isSuperhost: true,
+    rating: 4.98,
+    tripsCount: 184,
+    responseRate: "99%",
+    responseTime: "within 10 mins",
+    payoutAccount: "HDFC Bank •••• 8841",
+    totalEarnings: 842500,
+    activeListings: 2,
+    carIds: ["car-1", "car-6"]
+  },
+  {
+    id: "user-admin",
+    name: "DriveShare Admin",
+    email: "admin@driveshare.in",
+    role: "admin",
+    avatar: "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=300&q=80",
+    phone: "+91 80 4000 8888",
+    city: "Bengaluru HQ",
+    joinedDate: "Founder (2022)",
+    verified: true,
+    rating: 5.0,
+    tripsCount: 0
+  }
+];
