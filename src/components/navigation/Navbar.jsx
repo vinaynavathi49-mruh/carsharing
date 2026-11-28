@@ -10,8 +10,6 @@ import {
   Sun,
   Moon,
   Heart,
-  User,
-  Shield,
   LogOut,
   Menu,
   X,
@@ -27,35 +25,36 @@ import Badge from '../common/Badge';
 import { MOCK_NOTIFICATIONS } from '../../data/mockReviews';
 
 export default function Navbar({ onOpenSearch }) {
-  const { currentUser, isAuthenticated, userRole, logout, switchRole } = useAuth();
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { currentUser, isAuthenticated, userRole, logout } = useAuth();
+  const { toggleTheme, isDark } = useTheme();
   const { favorites } = useCars();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 24);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(window.scrollY > 24);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close dropdowns on route change
   useEffect(() => {
     setProfileDropdownOpen(false);
     setNotifDropdownOpen(false);
     setMobileMenuOpen(false);
   }, [location.pathname]);
+
+  // Lock body scroll when the mobile menu is open
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [mobileMenuOpen]);
 
   const navLinks = [
     { name: 'Explore Cars', href: '/explore' },
@@ -71,301 +70,359 @@ export default function Navbar({ onOpenSearch }) {
     return '/guest';
   };
 
+  const brand = (
+    <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+      <div className="w-9 h-9 rounded-xl bg-cyan-500 text-dark-950 flex items-center justify-center shadow-glow-cyan group-hover:rotate-3 transition-transform duration-500">
+        <Car className="w-5 h-5" strokeWidth={2.4} />
+      </div>
+      <span className="display text-xl font-black tracking-tight text-white leading-none">
+        DRIVE<span className="text-cyan-400">SHARE</span>
+      </span>
+    </Link>
+  );
+
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-dark-950/85 backdrop-blur-xl border-b border-white/10 shadow-lg py-3'
-          : 'bg-transparent py-5'
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
+        isScrolled ? 'pt-2 sm:pt-3 px-2 sm:px-5' : 'pt-4 sm:pt-6'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 p-0.5 shadow-glow-cyan group-hover:scale-105 transition-transform flex items-center justify-center">
-            <div className="w-full h-full bg-dark-950 rounded-[10px] flex items-center justify-center">
-              <Car className="w-5 h-5 text-cyan-400 group-hover:rotate-6 transition-transform" />
-            </div>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xl font-black tracking-tight text-white font-display">
-              DRIVE<span className="text-cyan-400">SHARE</span>
-            </span>
-            <span className="text-[9px] font-mono tracking-widest text-slate-400 uppercase -mt-1">
-              Mobility P2P
-            </span>
-          </div>
-        </Link>
+      <div
+        className={`relative mx-auto max-w-none rounded-none transition-all duration-500 ${
+          isScrolled
+            ? 'max-w-6xl rounded-2xl glass-panel shadow-glass'
+            : 'bg-gradient-to-b from-dark-950/55 via-dark-950/20 to-transparent border border-transparent'
+        } ${isScrolled ? 'px-4 sm:px-6' : 'px-4 sm:px-8 max-w-7xl'}`}
+      >
+        <div className="flex items-center justify-between gap-3 min-h-[56px]">
+          {/* Brand */}
+          {brand}
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-dark-900/60 border border-white/10 backdrop-blur-md px-4">
-          {navLinks.map((link) => {
-            const isActive = location.pathname === link.href;
-            return (
-              <Link
-                key={link.name}
-                to={link.href}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
-                  isActive
-                    ? 'text-white bg-white/10 font-semibold'
-                    : 'text-slate-300 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                {link.name}
-              </Link>
-            );
-          })}
-        </nav>
+          {/* Desktop center nav */}
+          <nav className="hidden lg:flex items-center gap-1">
+            {navLinks.map((link) => {
+              const isActive = location.pathname === link.href;
+              const linkColor = isScrolled
+                ? 'text-neutral-600 dark:text-slate-400 hover:text-neutral-900 dark:hover:text-white'
+                : 'text-slate-200 hover:text-white';
+              return (
+                <Link
+                  key={link.name}
+                  to={link.href}
+                  className={`relative px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition-colors ${
+                    isActive ? (isScrolled ? 'text-neutral-900 dark:text-white' : 'text-white') : linkColor
+                  }`}
+                >
+                  {link.name}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-underline"
+                      className="absolute inset-x-3 -bottom-px h-px bg-cyan-400"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
 
-        {/* Right Navigation Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Search Trigger */}
-          <button
-            onClick={() => {
-              if (onOpenSearch) onOpenSearch();
-              else navigate('/explore');
-            }}
-            className="p-2 rounded-xl bg-dark-900/80 border border-white/10 text-slate-300 hover:text-white hover:border-cyan-500/40 transition-colors"
-            title="Search Cars"
-            aria-label="Search"
-          >
-            <Search className="w-4 h-4" />
-          </button>
-
-          {/* Wishlist quick link */}
-          <Link
-            to="/guest/saved"
-            className="p-2 rounded-xl bg-dark-900/80 border border-white/10 text-slate-300 hover:text-rose-400 hover:border-rose-500/40 transition-colors relative"
-            title="Saved Cars"
-            aria-label="Wishlist"
-          >
-            <Heart className="w-4 h-4" />
-            {favorites.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
-                {favorites.length}
-              </span>
-            )}
-          </Link>
-
-          {/* Theme Switcher */}
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-xl bg-dark-900/80 border border-white/10 text-slate-300 hover:text-amber-400 hover:border-amber-500/40 transition-colors"
-            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            aria-label="Toggle Theme"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-
-          {/* Notifications Dropdown */}
-          <div className="relative">
+          {/* Right actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* Search */}
             <button
-              onClick={() => setNotifDropdownOpen(!notifDropdownOpen)}
-              className="p-2 rounded-xl bg-dark-900/80 border border-white/10 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-colors relative"
-              title="Notifications"
-              aria-label="Notifications"
+              onClick={() => {
+                if (onOpenSearch) onOpenSearch();
+                else navigate('/explore');
+              }}
+              className={`p-2.5 rounded-full border transition-colors ${
+                isScrolled
+                  ? 'bg-white/[0.04] dark:bg-white/[0.04] border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40'
+                  : 'bg-white/[0.04] border-white/10 text-slate-200 hover:text-white hover:border-cyan-500/40'
+              }`}
+              title="Search Cars"
+              aria-label="Search"
             >
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-cyan-400" />
+              <Search className="w-4 h-4" />
             </button>
 
-            {/* Notification Popover */}
-            <AnimatePresence>
-              {notifDropdownOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  className="absolute right-0 mt-2 w-80 rounded-2xl bg-dark-900 border border-white/15 shadow-2xl p-4 z-50"
-                >
-                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                    <span className="text-xs font-bold text-white uppercase tracking-wider">
-                      Notifications
-                    </span>
-                    <span className="text-[10px] font-semibold text-cyan-400">
-                      2 Unread
-                    </span>
-                  </div>
-                  <div className="divide-y divide-white/5 max-h-64 overflow-y-auto mt-2">
-                    {MOCK_NOTIFICATIONS.map(n => (
-                      <Link
-                        key={n.id}
-                        to={n.link}
-                        onClick={() => setNotifDropdownOpen(false)}
-                        className="block py-2.5 px-2 rounded-lg hover:bg-white/5 transition-colors"
-                      >
-                        <h5 className="text-xs font-semibold text-white">{n.title}</h5>
-                        <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-2">{n.message}</p>
-                        <span className="text-[9px] text-cyan-400/80 mt-1 block">{n.time}</span>
-                      </Link>
-                    ))}
-                  </div>
-                </motion.div>
+            {/* Wishlist */}
+            <Link
+              to="/guest/saved"
+              className={`relative p-2.5 rounded-full border transition-colors hidden sm:flex ${
+                isScrolled
+                  ? 'bg-white/[0.04] border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-slate-300 hover:text-rose-400 hover:border-rose-500/40'
+                  : 'bg-white/[0.04] border-white/10 text-slate-200 hover:text-rose-400 hover:border-rose-500/40'
+              }`}
+              title="Saved Cars"
+              aria-label="Wishlist"
+            >
+              <Heart className="w-4 h-4" />
+              {favorites.length > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                  {favorites.length}
+                </span>
               )}
-            </AnimatePresence>
-          </div>
+            </Link>
 
-          {/* User Account / Profile Dropdown */}
-          {isAuthenticated ? (
-            <div className="relative">
-              <button
-                onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-dark-900/90 border border-white/15 hover:border-cyan-500/50 transition-all text-left"
+            {/* Theme */}
+            <button
+              onClick={toggleTheme}
+              className={`p-2.5 rounded-full border transition-colors hidden sm:flex ${
+                isScrolled
+                  ? 'bg-white/[0.04] border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-slate-300 hover:text-amber-500 dark:hover:text-amber-400 hover:border-amber-500/40'
+                  : 'bg-white/[0.04] border-white/10 text-slate-200 hover:text-amber-400 hover:border-amber-500/40'
+              }`}
+              title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              aria-label="Toggle Theme"
+            >
+              <motion.span
+                key={isDark ? 'sun' : 'moon'}
+                initial={{ rotate: -90, scale: 0.6, opacity: 0 }}
+                animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                className="inline-flex"
               >
-                <img
-                  src={currentUser?.avatar}
-                  alt={currentUser?.name}
-                  className="w-7 h-7 rounded-lg object-cover border border-cyan-500/40"
-                />
-                <div className="hidden sm:block text-left">
-                  <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <span className="max-w-[90px] truncate">{currentUser?.name}</span>
-                    <Badge variant={userRole === 'admin' ? 'rose' : userRole === 'host' ? 'superhost' : 'cyan'} size="sm">
-                      {userRole}
-                    </Badge>
-                  </div>
-                </div>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
+                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </motion.span>
+            </button>
+
+            {/* Notifications */}
+            <div className="relative hidden sm:block">
+              <button
+                onClick={() => setNotifDropdownOpen(!notifDropdownOpen)}
+                className={`p-2.5 rounded-full border transition-colors relative ${
+                  isScrolled
+                    ? 'bg-white/[0.04] border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40'
+                    : 'bg-white/[0.04] border-white/10 text-slate-200 hover:text-cyan-400 hover:border-cyan-500/40'
+                }`}
+                title="Notifications"
+                aria-label="Notifications"
+              >
+                <Bell className="w-4 h-4" />
+                <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-cyan-400" />
               </button>
 
-              {/* Profile Popover */}
               <AnimatePresence>
-                {profileDropdownOpen && (
+                {notifDropdownOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    initial={{ opacity: 0, y: 8, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    className="absolute right-0 mt-2 w-56 rounded-2xl bg-dark-900 border border-white/15 shadow-2xl p-2 z-50"
+                    exit={{ opacity: 0, y: 8, scale: 0.97 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute right-0 mt-3 w-80 rounded-2xl glass-card p-4 z-50"
                   >
-                    <div className="p-3 border-b border-white/10">
-                      <p className="text-xs font-bold text-white truncate">{currentUser?.name}</p>
-                      <p className="text-[11px] text-slate-400 truncate">{currentUser?.email}</p>
-                      <div className="mt-2">
-                        <Badge variant="cyan" size="sm" dot>
-                          {userRole.toUpperCase()} ACCOUNT
-                        </Badge>
-                      </div>
+                    <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                      <span className="text-[10px] font-bold text-neutral-900 dark:text-white uppercase tracking-[0.18em]">
+                        Notifications
+                      </span>
+                      <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-300">
+                        2 New
+                      </span>
                     </div>
-
-                    <div className="py-1">
-                      <Link
-                        to={getDashboardPath()}
-                        className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
-                      >
-                        <LayoutDashboard className="w-4 h-4 text-cyan-400" />
-                        <span>Go to Dashboard</span>
-                      </Link>
-
-                      {userRole === 'host' && (
+                    <div className="divide-y divide-white/5 max-h-72 overflow-y-auto mt-2">
+                      {MOCK_NOTIFICATIONS.map(n => (
                         <Link
-                          to="/host/add-car"
-                          className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+                          key={n.id}
+                          to={n.link}
+                          onClick={() => setNotifDropdownOpen(false)}
+                          className="block py-3 px-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                         >
-                          <PlusCircle className="w-4 h-4 text-emerald-400" />
-                          <span>List New Car</span>
+                          <h5 className="text-xs font-semibold text-neutral-900 dark:text-white">{n.title}</h5>
+                          <p className="text-[11px] text-neutral-600 dark:text-slate-400 mt-0.5 line-clamp-2">{n.message}</p>
+                          <span className="text-[9px] text-amber-600/90 dark:text-amber-400/80 mt-1 block font-mono uppercase tracking-wider">{n.time}</span>
                         </Link>
-                      )}
-
-                      <Link
-                        to="/guest/bookings"
-                        className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
-                      >
-                        <Car className="w-4 h-4 text-indigo-400" />
-                        <span>My Bookings</span>
-                      </Link>
-
-                      <Link
-                        to="/guest/messages"
-                        className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
-                      >
-                        <MessageSquare className="w-4 h-4 text-amber-400" />
-                        <span>Messages</span>
-                      </Link>
-                    </div>
-
-                    <div className="pt-1 border-t border-white/10">
-                      <button
-                        onClick={logout}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        <span>Sign Out</span>
-                      </button>
+                      ))}
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
-          ) : (
-            <div className="hidden sm:flex items-center gap-2">
-              <Link to="/login">
-                <Button variant="ghost" size="sm">
-                  Log In
-                </Button>
-              </Link>
-              <Link to="/register">
-                <Button variant="primary" size="sm">
-                  Sign Up
-                </Button>
-              </Link>
-            </div>
-          )}
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-xl bg-dark-900/80 border border-white/10 text-slate-300 hover:text-white"
-            aria-label="Toggle Menu"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+            {/* Account — sign-in (authenticated) */}
+            {isAuthenticated ? (
+              <div className="relative">
+                <button
+                  onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+                  className={`flex items-center gap-2 p-1 pl-1 pr-2.5 rounded-full border transition-all text-left ${
+                    isScrolled
+                      ? 'bg-white/[0.04] border-neutral-200 dark:border-white/10 hover:border-amber-500/40 dark:hover:border-amber-500/40'
+                      : 'bg-white/[0.04] border-white/10 hover:border-amber-500/40'
+                  }`}
+                >
+                  <img
+                    src={currentUser?.avatar}
+                    alt={currentUser?.name || 'User'}
+                    className="w-8 h-8 rounded-full object-cover border border-cyan-500/30"
+                  />
+                  <ChevronDown className="w-3.5 h-3.5 text-neutral-500 dark:text-slate-400 hidden sm:block" />
+                </button>
+
+                <AnimatePresence>
+                  {profileDropdownOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.97 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute right-0 mt-3 w-60 rounded-2xl glass-card p-2 z-50"
+                    >
+                      <div className="p-3 border-b border-white/10">
+                        <p className="text-xs font-bold text-neutral-900 dark:text-white truncate">{currentUser?.name}</p>
+                        <p className="text-[11px] text-neutral-500 dark:text-slate-400 truncate">{currentUser?.email}</p>
+                        <div className="mt-2">
+                          <Badge variant="cyan" size="sm" dot>
+                            {userRole.toUpperCase()} ACCOUNT
+                          </Badge>
+                        </div>
+                      </div>
+
+                      <div className="py-1">
+                        <Link
+                          to={getDashboardPath()}
+                          className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-700 dark:text-slate-200 hover:text-amber-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors"
+                        >
+                          <LayoutDashboard className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                          <span>Go to Dashboard</span>
+                        </Link>
+
+                        {userRole === 'host' && (
+                          <Link
+                            to="/host/add-car"
+                            className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-700 dark:text-slate-200 hover:text-amber-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors"
+                          >
+                            <PlusCircle className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
+                            <span>List New Car</span>
+                          </Link>
+                        )}
+
+                        <Link
+                          to="/guest/bookings"
+                          className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-700 dark:text-slate-200 hover:text-amber-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors"
+                        >
+                          <Car className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
+                          <span>My Bookings</span>
+                        </Link>
+
+                        <Link
+                          to="/guest/messages"
+                          className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-700 dark:text-slate-200 hover:text-amber-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors"
+                        >
+                          <MessageSquare className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                          <span>Messages</span>
+                        </Link>
+                      </div>
+
+                      <div className="pt-1 border-t border-white/10">
+                        <button
+                          onClick={logout}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                        >
+                          <LogOut className="w-4 h-4" />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <div className="hidden sm:flex items-center gap-2">
+                <Link to="/login">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={isScrolled ? 'text-neutral-600 dark:text-slate-300 hover:text-neutral-900 dark:hover:text-white' : ''}
+                  >
+                    Log In
+                  </Button>
+                </Link>
+                <Link to="/register">
+                  <Button variant="primary" size="sm">Sign Up</Button>
+                </Link>
+              </div>
+            )}
+
+            {/* Mobile menu button */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className={`lg:hidden p-2.5 rounded-full border ${
+                isScrolled
+                  ? 'bg-white/[0.04] border-neutral-200 dark:border-white/10 text-neutral-700 dark:text-slate-200 hover:text-white'
+                  : 'bg-white/[0.04] border-white/10 text-slate-200 hover:text-white'
+              }`}
+              aria-label="Toggle Menu"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile full-screen menu */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-dark-950/95 border-b border-white/10 backdrop-blur-2xl px-6 py-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="lg:hidden fixed inset-0 z-40 bg-dark-950/96 backdrop-blur-2xl flex flex-col"
           >
-            <nav className="flex flex-col gap-2">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.href}
-                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-cyan-400 transition-colors"
-                >
-                  {link.name}
-                </Link>
-              ))}
+            <div className="px-6 pt-2 pb-4 flex items-center justify-between">
+              {brand}
+              <button
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-2.5 rounded-full bg-white/[0.04] border border-white/10 text-slate-200"
+                aria-label="Close Menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-              <div className="pt-4 mt-2 border-t border-white/10 flex flex-col gap-2">
+            <nav className="flex-1 flex flex-col justify-center px-8">
+              <span className="kicker text-slate-500 mb-6">MENU</span>
+              {navLinks.map((link, i) => (
+                <motion.div
+                  key={link.name}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 * i, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <Link
+                    to={link.href}
+                    className={`display block text-4xl py-3 tracking-tight transition-colors ${
+                      location.pathname === link.href ? 'text-cyan-400' : 'text-white hover:text-cyan-400'
+                    }`}
+                  >
+                    {link.name}
+                  </Link>
+                </motion.div>
+              ))}
+            </nav>
+
+            <div className="px-8 pb-10">
+              <div className="border-t border-white/10 pt-6 flex flex-col gap-3">
                 {isAuthenticated ? (
                   <Link to={getDashboardPath()}>
-                    <Button variant="primary" size="md" className="w-full">
+                    <Button variant="primary" size="lg" className="w-full">
                       Open Dashboard
                     </Button>
                   </Link>
                 ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link to="/login">
-                      <Button variant="secondary" size="md" className="w-full">
-                        Log In
-                      </Button>
+                  <div className="flex gap-3">
+                    <Link to="/login" className="flex-1">
+                      <Button variant="secondary" size="lg" className="w-full">Log In</Button>
                     </Link>
-                    <Link to="/register">
-                      <Button variant="primary" size="md" className="w-full">
-                        Sign Up
-                      </Button>
+                    <Link to="/register" className="flex-1">
+                      <Button variant="primary" size="lg" className="w-full">Sign Up</Button>
                     </Link>
                   </div>
                 )}
+                <div className="flex items-center justify-center gap-4 pt-3 text-slate-500">
+                  <Sparkles className="w-4 h-4 text-cyan-500/70" />
+                  <span className="kicker">Premium P2P Mobility</span>
+                </div>
               </div>
-            </nav>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

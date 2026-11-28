@@ -1,62 +1,59 @@
 import React, { useState } from 'react';
-import { Outlet, Link, useNavigate } from 'react-router-dom';
+import { Outlet, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import DashboardSidebar from '../components/navigation/DashboardSidebar';
 import MobileNav from '../components/navigation/MobileNav';
 import DemoRoleSwitcher from '../components/navigation/DemoRoleSwitcher';
-import { Car, Menu, Bell, Sun, Moon, ArrowLeft, Shield } from 'lucide-react';
+import { Car, Menu, Bell, Sun, Moon, ArrowLeft } from 'lucide-react';
 import Badge from '../components/common/Badge';
 
 export default function DashboardLayout() {
   const { currentUser, userRole } = useAuth();
   const { toggleTheme, isDark } = useTheme();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen flex flex-col bg-dark-950 text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-300 pb-16 lg:pb-0">
-      {/* Top Dashboard Header Bar */}
-      <header className="sticky top-0 z-30 bg-dark-950/90 border-b border-white/10 backdrop-blur-xl px-4 sm:px-6 py-3.5 flex items-center justify-between">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-dark-950 text-neutral-900 dark:text-slate-100 pb-16 lg:pb-0 bg-noise">
+      {/* Top Dashboard Bar */}
+      <header className="sticky top-0 z-30 glass-panel px-4 sm:px-6 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-            className="lg:hidden p-2 rounded-xl bg-dark-900 border border-white/10 text-slate-300 hover:text-white"
+            className="lg:hidden p-2 rounded-full bg-neutral-200 dark:bg-dark-900 border border-neutral-300 dark:border-white/10 text-neutral-600 dark:text-slate-300 hover:text-neutral-900 dark:hover:text-white"
             aria-label="Toggle Dashboard Menu"
           >
             <Menu className="w-5 h-5" />
           </button>
 
           <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-indigo-600 p-0.5 flex items-center justify-center">
-              <div className="w-full h-full bg-dark-950 rounded-[6px] flex items-center justify-center">
-                <Car className="w-4 h-4 text-cyan-400" />
-              </div>
+            <div className="w-8 h-8 rounded-lg bg-cyan-500 text-dark-950 flex items-center justify-center">
+              <Car className="w-4 h-4" strokeWidth={2.4} />
             </div>
-            <span className="text-base font-black text-white font-display hidden sm:inline">
+            <span className="display text-base font-black text-neutral-900 dark:text-white hidden sm:inline">
               DRIVE<span className="text-cyan-400">SHARE</span>
             </span>
           </Link>
 
-          <div className="h-4 w-px bg-white/15 hidden sm:block" />
+          <div className="h-4 w-px bg-neutral-300 dark:bg-white/15 hidden sm:block" />
 
           <Badge variant={userRole === 'admin' ? 'rose' : userRole === 'host' ? 'superhost' : 'cyan'} size="sm">
-            {userRole.toUpperCase()} DASHBOARD
+            {userRole.toUpperCase()} · {currentUser?.name || 'Portal'}
           </Badge>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-xl bg-dark-900 border border-white/10 text-slate-300 hover:text-amber-400"
-            title="Toggle theme"
+            className="p-2.5 rounded-full bg-neutral-200 dark:bg-dark-900 border border-neutral-300 dark:border-white/10 text-neutral-600 dark:text-slate-300 hover:text-amber-500 dark:hover:text-amber-400"
+            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
 
           <Link
             to="/guest/notifications"
-            className="p-2 rounded-xl bg-dark-900 border border-white/10 text-slate-300 hover:text-cyan-400 relative"
+            className="relative p-2.5 rounded-full bg-neutral-200 dark:bg-dark-900 border border-neutral-300 dark:border-white/10 text-neutral-600 dark:text-slate-300 hover:text-amber-500 dark:hover:text-amber-400"
           >
             <Bell className="w-4 h-4" />
             <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-cyan-400" />
@@ -64,7 +61,7 @@ export default function DashboardLayout() {
 
           <Link
             to="/"
-            className="text-xs font-semibold text-slate-400 hover:text-white hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/10 bg-dark-900"
+            className="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-neutral-600 dark:text-slate-400 hover:text-neutral-900 dark:hover:text-white px-3.5 py-2 rounded-full border border-neutral-300 dark:border-white/10 bg-neutral-200 dark:bg-dark-900"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Main Site</span>
@@ -72,19 +69,21 @@ export default function DashboardLayout() {
         </div>
       </header>
 
-      {/* Body with Sidebar & Content */}
+      {/* Body */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Desktop Sidebar */}
-        <div className="hidden lg:block">
-          <DashboardSidebar />
+        {/* Desktop */}
+        <div className="hidden lg:block py-4 pl-4">
+          <div className="h-full rounded-2xl overflow-hidden">
+            <DashboardSidebar />
+          </div>
         </div>
 
-        {/* Mobile Drawer Sidebar */}
+        {/* Mobile Drawer */}
         {mobileSidebarOpen && (
           <div className="lg:hidden fixed inset-0 z-50 flex">
             <div
               onClick={() => setMobileSidebarOpen(false)}
-              className="fixed inset-0 bg-dark-950/80 backdrop-blur-sm"
+              className="fixed inset-0 bg-slate-950/50 dark:bg-dark-950/80 backdrop-blur-sm"
             />
             <div className="relative w-64 max-w-xs h-full z-10">
               <DashboardSidebar onClose={() => setMobileSidebarOpen(false)} />
@@ -92,7 +91,7 @@ export default function DashboardLayout() {
           </div>
         )}
 
-        {/* Main Dashboard Content */}
+        {/* Content */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>

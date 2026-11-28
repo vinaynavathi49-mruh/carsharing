@@ -5,8 +5,18 @@ import Tabs from '../../components/common/Tabs';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
+import SectionHeading from '../../components/common/SectionHeading';
+import Reveal from '../../components/motion/Reveal';
 import BookingTicketQR from '../../components/booking/BookingTicketQR';
-import { CalendarCheck, QrCode, XCircle, MessageSquare, MapPin, ShieldCheck, Car, ArrowRight } from 'lucide-react';
+import { CalendarCheck, QrCode, XCircle, MessageSquare, MapPin, ShieldCheck, ArrowRight } from 'lucide-react';
+
+const STATUS_BADGE = {
+  CONFIRMED: 'emerald',
+  ACTIVE: 'emerald',
+  COMPLETED: 'slate',
+  CANCELLED: 'rose',
+};
+const badgeVariant = (status) => STATUS_BADGE[status] || 'amber';
 
 export default function MyBookings() {
   const { guestBookings, cancelBooking } = useBookings();
@@ -35,38 +45,28 @@ export default function MyBookings() {
   };
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <Badge variant="cyan" size="sm" className="mb-1.5">RESERVATIONS</Badge>
-          <h1 className="text-2xl sm:text-3xl font-black text-white font-display tracking-tight">
-            My Bookings & Trips
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300">
-            Manage your past and upcoming vehicle reservations, digital boarding passes, and receipts.
-          </p>
-        </div>
+    <div className="space-y-10 max-w-5xl mx-auto">
+      <SectionHeading
+        kicker="Reservations"
+        title="My Bookings"
+        titleAccent="& Trips."
+        description="Manage your past and upcoming vehicle reservations, digital boarding passes, and receipts."
+        linkLabel="Book Another Car"
+        linkTo="/explore"
+      />
 
-        <Link to="/explore">
-          <Button variant="primary" size="md" icon={Car}>
-            Book Another Car
-          </Button>
-        </Link>
-      </div>
-
-      {/* Tabs */}
       <Tabs
         tabs={tabs}
         activeTab={activeTab}
         onChange={setActiveTab}
       />
 
-      {/* Bookings List */}
       {filteredBookings.length === 0 ? (
-        <div className="py-16 text-center rounded-3xl bg-dark-900/40 border border-white/10 p-8">
-          <CalendarCheck className="w-12 h-12 text-slate-500 mx-auto mb-3" />
-          <h3 className="text-base font-bold text-white mb-1">No bookings in this category</h3>
+        <div className="py-16 text-center rounded-3xl glass-panel p-8">
+          <div className="w-16 h-16 rounded-full bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center mx-auto mb-4 text-cyan-400">
+            <CalendarCheck className="w-8 h-8" />
+          </div>
+          <h3 className="display text-xl text-white mb-1">No bookings in this category</h3>
           <p className="text-xs text-slate-400 mb-6">Explore our curated fleet and reserve your next adventure.</p>
           <Link to="/explore">
             <Button variant="outline" size="sm">
@@ -76,82 +76,93 @@ export default function MyBookings() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredBookings.map((b) => (
-            <div
-              key={b.id}
-              className="p-5 sm:p-6 rounded-2xl bg-dark-900/80 border border-white/10 hover:border-cyan-500/40 transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-            >
-              {/* Left Details */}
-              <div className="flex items-start gap-4">
+          {filteredBookings.map((b, i) => (
+            <Reveal key={b.id} delay={(i % 6) * 0.05} y={18}>
+              <div className="relative p-5 sm:p-6 rounded-2xl glass-card glass-card-hover flex flex-col md:flex-row md:items-center gap-6 overflow-hidden group">
+                <span
+                  className="display absolute -top-5 right-4 text-6xl font-black text-white/[0.04] group-hover:text-cyan-500/10 transition-colors duration-500 select-none"
+                  aria-hidden="true"
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+
                 <img
                   src={b.carImage}
                   alt={b.carName}
-                  className="w-24 h-18 rounded-xl object-cover border border-white/10 shrink-0"
+                  className="w-full md:w-48 lg:w-52 h-32 md:h-28 rounded-xl object-cover border border-white/10 shrink-0"
                 />
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono text-cyan-400 font-bold uppercase">#{b.id}</span>
-                    <Badge
-                      variant={b.status === 'CONFIRMED' ? 'cyan' : b.status === 'COMPLETED' ? 'emerald' : 'rose'}
-                      size="sm"
-                    >
-                      {b.status}
-                    </Badge>
+
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="kicker text-cyan-400">{b.id}</span>
+                    <Badge variant={badgeVariant(b.status)} size="sm">{b.status}</Badge>
                   </div>
-                  <h3 className="text-base font-extrabold text-white">{b.carName}</h3>
-                  <p className="text-xs text-slate-300 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-cyan-400" />
-                    {b.pickupLocation}
-                  </p>
-                  <p className="text-xs text-slate-400">
-                    {b.startDate} ({b.startTime || '10:00 AM'}) &rarr; {b.endDate} ({b.endTime || '07:00 PM'}) • {b.days} Days
-                  </p>
+                  <h3 className="display text-lg sm:text-xl text-white tracking-tight">{b.carName}</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/[0.06]">
+                    <div>
+                      <span className="kicker text-slate-500 block">Pickup Location</span>
+                      <span className="text-xs text-slate-300 inline-flex items-center gap-1 mt-1">
+                        <MapPin className="w-3 h-3 text-cyan-400 shrink-0" />
+                        {b.pickupLocation}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="kicker text-slate-500 block">Trip Window</span>
+                      <span className="text-xs text-slate-300 mt-1 block">
+                        {b.startDate} ({b.startTime || '10:00 AM'}) &rarr; {b.endDate} ({b.endTime || '07:00 PM'})
+                      </span>
+                    </div>
+                    <div>
+                      <span className="kicker text-slate-500 block">Duration</span>
+                      <span className="text-xs text-slate-300 mt-1 block">{b.days} Days</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-4 w-full md:w-auto border-t md:border-t-0 md:border-l border-white/[0.06] pt-4 md:pt-0 md:pl-6 shrink-0">
+                  <div className="text-left md:text-right">
+                    <span className="kicker text-slate-500 block">Total Paid</span>
+                    <span className="display text-xl text-white tracking-tight">
+                      ₹{b.totalAmount?.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 justify-center">
+                    {(b.status === 'CONFIRMED' || b.status === 'ACTIVE') && (
+                      <>
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          icon={QrCode}
+                          onClick={() => setSelectedQRBooking(b)}
+                        >
+                          Boarding Pass QR
+                        </Button>
+
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-rose-400 hover:text-rose-300 hover:bg-rose-500/10"
+                          onClick={() => setCancelModalBooking(b)}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    )}
+
+                    <Link to={`/guest/booking/${b.id}`}>
+                      <Button variant="secondary" size="sm">
+                        Details
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               </div>
-
-              {/* Right Fare & Action Buttons */}
-              <div className="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end justify-between w-full md:w-auto gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-white/5">
-                <div className="text-left md:text-right">
-                  <span className="text-[10px] text-slate-400 block uppercase">Total Paid</span>
-                  <span className="text-xl font-black text-white font-display">₹{b.totalAmount?.toLocaleString('en-IN')}</span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {(b.status === 'CONFIRMED' || b.status === 'ACTIVE') && (
-                    <>
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        icon={QrCode}
-                        onClick={() => setSelectedQRBooking(b)}
-                      >
-                        Boarding Pass QR
-                      </Button>
-
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-rose-400 hover:text-rose-300 hover:bg-rose-500/10"
-                        onClick={() => setCancelModalBooking(b)}
-                      >
-                        Cancel
-                      </Button>
-                    </>
-                  )}
-
-                  <Link to={`/guest/booking/${b.id}`}>
-                    <Button variant="secondary" size="sm">
-                      Details
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       )}
 
-      {/* QR Boarding Pass Modal */}
       <Modal
         isOpen={!!selectedQRBooking}
         onClose={() => setSelectedQRBooking(null)}
@@ -173,7 +184,6 @@ export default function MyBookings() {
         )}
       </Modal>
 
-      {/* Cancellation Confirmation Modal */}
       <Modal
         isOpen={!!cancelModalBooking}
         onClose={() => setCancelModalBooking(null)}

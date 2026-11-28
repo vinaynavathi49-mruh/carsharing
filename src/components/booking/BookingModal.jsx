@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useBookings } from '../../context/BookingContext';
 import { useToast } from '../../context/ToastContext';
 import confetti from 'canvas-confetti';
+import { motion } from 'framer-motion';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
@@ -16,12 +17,10 @@ import {
   CreditCard,
   CheckCircle2,
   AlertCircle,
-  Car,
   ChevronRight,
   ChevronLeft,
   Sparkles,
   Zap,
-  ArrowRight
 } from 'lucide-react';
 
 export default function BookingModal({ isOpen, onClose, car }) {
@@ -149,30 +148,33 @@ export default function BookingModal({ isOpen, onClose, car }) {
     >
       {/* Step Indicator Bar */}
       {step < 5 && (
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
-          {[
-            { num: 1, label: 'Dates' },
-            { num: 2, label: 'Options' },
-            { num: 3, label: 'Review' },
-            { num: 4, label: 'Payment' }
-          ].map((s) => (
-            <div key={s.num} className="flex items-center gap-2">
-              <div
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
-                  step === s.num
-                    ? 'bg-cyan-500 text-dark-950 shadow-glow-cyan'
-                    : step > s.num
-                    ? 'bg-emerald-500 text-dark-950 font-bold'
-                    : 'bg-white/10 text-slate-400'
-                }`}
-              >
-                {step > s.num ? '✓' : s.num}
+        <div className="mb-6 pb-5 border-b border-white/10">
+          <div className="relative flex items-center">
+            <div className="absolute left-0 right-0 top-1/2 h-px bg-white/10" />
+            {[
+              { num: 1, label: 'Dates' },
+              { num: 2, label: 'Options' },
+              { num: 3, label: 'Review' },
+              { num: 4, label: 'Payment' }
+            ].map((s) => (
+              <div key={s.num} className="relative flex-1 flex flex-col items-center gap-1.5">
+                <div
+                  className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold border backdrop-blur-sm transition-all duration-500 ${
+                    step === s.num
+                      ? 'bg-cyan-500 text-dark-950 border-cyan-400 shadow-glow-cyan'
+                      : step > s.num
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                      : 'bg-dark-900 text-slate-500 border-white/10'
+                  }`}
+                >
+                  {step > s.num ? '✓' : s.num}
+                </div>
+                <span className={`kicker text-[9px] ${step === s.num ? 'text-white' : 'text-slate-500'}`}>
+                  {s.label}
+                </span>
               </div>
-              <span className={`text-xs hidden sm:inline font-semibold ${step === s.num ? 'text-white' : 'text-slate-400'}`}>
-                {s.label}
-              </span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
 
@@ -451,10 +453,29 @@ export default function BookingModal({ isOpen, onClose, car }) {
 
       {/* STEP 5: CONFIRMATION & TICKET */}
       {step === 5 && confirmedBooking && (
-        <div className="space-y-5">
+        <div className="space-y-6">
+          <div className="text-center">
+            <motion.div
+              initial={{ scale: 0, rotate: -90 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+              className="w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto mb-5"
+            >
+              <CheckCircle2 className="w-7 h-7" />
+            </motion.div>
+            <span className="kicker text-cyan-400 block mb-2">Confirmed</span>
+            <h3 className="display text-3xl sm:text-4xl text-white tracking-tight leading-none">
+              YOUR DRIVE IS<br />
+              <span className="gradient-text-accent">RESERVED.</span>
+            </h3>
+            <p className="text-xs text-slate-400 mt-3">
+              Booking <span className="text-white font-mono">{confirmedBooking.id}</span> • Digital pass ready below
+            </p>
+          </div>
+
           <BookingTicketQR booking={confirmedBooking} />
 
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
             <Button
               variant="primary"
               size="md"

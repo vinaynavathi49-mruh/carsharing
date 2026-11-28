@@ -14,14 +14,13 @@ import {
   Star,
   Users,
   BarChart3,
-  ShieldCheck,
   LogOut,
   ArrowLeft
 } from 'lucide-react';
 import Badge from '../common/Badge';
 
-export default function DashboardSidebar({ isMobile = false, onClose }) {
-  const { currentUser, userRole, logout, switchRole } = useAuth();
+export default function DashboardSidebar({ isMobile: _isMobile = false, onClose }) {
+  const { currentUser, userRole, logout } = useAuth();
   const navigate = useNavigate();
 
   const guestNav = [
@@ -55,18 +54,18 @@ export default function DashboardSidebar({ isMobile = false, onClose }) {
   const currentNav = userRole === 'admin' ? adminNav : userRole === 'host' ? hostNav : guestNav;
 
   return (
-    <aside className="w-64 bg-dark-900 border-r border-white/10 flex flex-col h-full shrink-0">
-      {/* Header Profile Info */}
-      <div className="p-5 border-b border-white/10">
+    <aside className="w-64 bg-white/70 dark:bg-dark-900/70 border-r border-neutral-200/80 dark:border-white/[0.07] backdrop-blur-xl flex flex-col h-full shrink-0">
+      {/* Header Profile */}
+      <div className="p-5 border-b border-neutral-200/80 dark:border-white/[0.07]">
         <div className="flex items-center gap-3">
           <img
             src={currentUser?.avatar}
             alt={currentUser?.name}
-            className="w-10 h-10 rounded-xl object-cover border border-cyan-500/40"
+            className="w-10 h-10 rounded-full object-cover border border-cyan-500/30"
           />
           <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-bold text-white truncate">{currentUser?.name}</h4>
-            <div className="mt-0.5">
+            <h4 className="text-sm font-bold text-neutral-900 dark:text-white truncate">{currentUser?.name}</h4>
+            <div className="mt-1">
               <Badge variant={userRole === 'admin' ? 'rose' : userRole === 'host' ? 'superhost' : 'cyan'} size="sm">
                 {userRole.toUpperCase()}
               </Badge>
@@ -75,9 +74,9 @@ export default function DashboardSidebar({ isMobile = false, onClose }) {
         </div>
       </div>
 
-      {/* Navigation Links */}
+      {/* Navigation */}
       <div className="flex-1 overflow-y-auto p-4 space-y-1">
-        <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest px-3 mb-2">
+        <div className="kicker text-neutral-400 dark:text-slate-500 px-3 mb-3">
           {userRole} Portal
         </div>
 
@@ -90,15 +89,18 @@ export default function DashboardSidebar({ isMobile = false, onClose }) {
               end={item.exact}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-300 relative ${
                   isActive
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-glow-cyan'
+                    ? 'text-cyan-600 dark:text-cyan-300 bg-cyan-500/[0.08] border border-cyan-500/25'
                     : item.highlight
-                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20'
-                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+                    ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/[0.06] border border-emerald-500/20 hover:bg-emerald-500/15'
+                    : 'text-neutral-500 dark:text-slate-400 hover:text-neutral-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.04] border border-transparent'
                 }`
               }
             >
+              {({ isActive }) => isActive && (
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-cyan-400" />
+              )}
               <Icon className="w-4 h-4 shrink-0" />
               <span className="truncate">{item.name}</span>
             </NavLink>
@@ -106,11 +108,11 @@ export default function DashboardSidebar({ isMobile = false, onClose }) {
         })}
       </div>
 
-      {/* Footer Exit / Back to Home */}
-      <div className="p-4 border-t border-white/10 space-y-2">
+      {/* Footer */}
+      <div className="p-4 border-t border-neutral-200/80 dark:border-white/[0.07] space-y-2">
         <button
           onClick={() => navigate('/')}
-          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-colors"
+          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-neutral-500 dark:text-slate-500 hover:text-neutral-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.04] rounded-xl transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Main Site</span>
@@ -121,7 +123,7 @@ export default function DashboardSidebar({ isMobile = false, onClose }) {
             logout();
             navigate('/');
           }}
-          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 rounded-xl transition-colors"
+          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-colors"
         >
           <LogOut className="w-4 h-4" />
           <span>Sign Out</span>

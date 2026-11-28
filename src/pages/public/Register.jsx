@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import Button from '../../components/common/Button';
-import Badge from '../../components/common/Badge';
-import { Car, Lock, Mail, User, Phone, MapPin, ArrowRight, ShieldCheck, KeyRound } from 'lucide-react';
+import AuthField from '../../components/auth/AuthField';
+import AuthButton from '../../components/auth/AuthButton';
+import AuthSegmentTabs from '../../components/auth/AuthSegmentTabs';
+import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
+import { User, Mail, Phone, Lock, ArrowRight, KeyRound, Car, Banknote } from 'lucide-react';
 
 export default function Register() {
   const { register } = useAuth();
@@ -67,207 +69,129 @@ export default function Register() {
     }
   };
 
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+
+  const health = form.password.length >= 8
+    ? 'text-emerald-400'
+    : form.password.length > 0
+    ? 'text-amber-400'
+    : null;
+
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-dark-900 border border-white/15 shadow-2xl">
-        {/* Left Column Brand */}
-        <div className="lg:col-span-5 relative hidden lg:flex flex-col justify-between p-8 bg-gradient-to-b from-dark-950 via-dark-900 to-dark-950 overflow-hidden">
-          <div className="absolute inset-0 opacity-40">
-            <img
-              src="https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1000&q=80"
-              alt="BMW M4"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/70 to-transparent" />
-          </div>
+    <div className="space-y-6">
+      {/* ── Header ── */}
+      <header className="text-center">
+        <span className="inline-block text-[10px] uppercase tracking-widest text-amber-500/80 border border-amber-500/20 rounded-full px-4 py-1.5 bg-amber-500/[0.04] mb-4">
+          DriveShare • Access
+        </span>
+        <h1 className="display text-3xl text-white tracking-tight leading-tight">Create Account</h1>
+        <p className="text-sm text-slate-400 mt-2">
+          Already have an account?{' '}
+          <Link to="/login" className="text-amber-400 font-bold hover:text-amber-300 transition-colors">
+            Sign in here
+          </Link>
+        </p>
+      </header>
 
-          <div className="relative z-10">
-            <Link to="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-indigo-600 p-0.5 flex items-center justify-center">
-                <Car className="w-4 h-4 text-cyan-400" />
-              </div>
-              <span className="text-base font-black text-white font-display">
-                DRIVE<span className="text-cyan-400">SHARE</span>
-              </span>
-            </Link>
-          </div>
+      {/* ── Continue with Google ── */}
+      <GoogleSignInButton />
 
-          <div className="relative z-10 space-y-2">
-            <Badge variant="cyan" size="sm">JOIN 25,000+ MEMBERS</Badge>
-            <h3 className="text-xl font-bold text-white font-display">
-              The road is waiting for you.
-            </h3>
-            <p className="text-xs text-slate-300">
-              Sign up to rent cars or share your own fleet across India.
-            </p>
-          </div>
-        </div>
-
-        {/* Right Column Form */}
-        <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-6">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white font-display tracking-tight">
-              Create your account
-            </h2>
-            <p className="text-xs text-slate-400 mt-1">
-              Already have an account?{' '}
-              <Link to="/login" className="text-cyan-400 font-bold hover:underline">
-                Sign in here
-              </Link>
-            </p>
-          </div>
-
-          {/* Role Choice Toggle */}
-          <div>
-            <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-2">
-              I want to:
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setRole('guest')}
-                className={`p-3.5 rounded-xl border text-left transition-all ${
-                  role === 'guest'
-                    ? 'bg-cyan-500/15 border-cyan-500/50 shadow-glow-cyan text-white'
-                    : 'bg-dark-950 border-white/10 text-slate-400 hover:text-white'
-                }`}
-              >
-                <User className={`w-4 h-4 mb-1.5 ${role === 'guest' ? 'text-cyan-400' : 'text-slate-400'}`} />
-                <strong className="text-xs block">Rent Cars (Guest)</strong>
-                <span className="text-[10px] text-slate-400">Drive sports & luxury cars</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setRole('host')}
-                className={`p-3.5 rounded-xl border text-left transition-all ${
-                  role === 'host'
-                    ? 'bg-amber-500/15 border-amber-500/50 shadow-glow-cyan text-white'
-                    : 'bg-dark-950 border-white/10 text-slate-400 hover:text-white'
-                }`}
-              >
-                <KeyRound className={`w-4 h-4 mb-1.5 ${role === 'host' ? 'text-amber-400' : 'text-slate-400'}`} />
-                <strong className="text-xs block">List My Car (Host)</strong>
-                <span className="text-[10px] text-slate-400">Earn up to ₹10L+ annually</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1.5">
-                Full Legal Name
-              </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  placeholder="Rahul Sharma"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full bg-dark-950 border border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1.5">
-                  Email
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="email"
-                    required
-                    placeholder="rahul@example.com"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full bg-dark-950 border border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1.5">
-                  Mobile Number
-                </label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+91 98765 43210"
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full bg-dark-950 border border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1.5">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="password"
-                    required
-                    placeholder="••••••••"
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    className="w-full bg-dark-950 border border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1.5">
-                  Confirm Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="password"
-                    required
-                    placeholder="••••••••"
-                    value={form.confirmPassword}
-                    onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
-                    className="w-full bg-dark-950 border border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={agreeTerms}
-                onChange={(e) => setAgreeTerms(e.target.checked)}
-                className="w-4 h-4 accent-cyan-400 rounded cursor-pointer"
-              />
-              <span>I agree to DriveShare Terms of Service & Privacy Policy</span>
-            </label>
-
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              loading={loading}
-              className="w-full shadow-glow-cyan font-bold"
-              icon={ArrowRight}
-              iconPosition="right"
-            >
-              Complete Registration
-            </Button>
-          </form>
-        </div>
+      {/* ── Divider ── */}
+      <div className="flex items-center gap-3">
+        <div className="h-px flex-1 bg-zinc-800" />
+        <span className="kicker text-slate-500 text-[10px] uppercase tracking-[0.18em]">Or continue with email</span>
+        <div className="h-px flex-1 bg-zinc-800" />
       </div>
+
+      {/* ── Guest vs Host segment toggle ── */}
+      <AuthSegmentTabs
+        label="I Want To"
+        options={[
+          { value: 'guest', label: 'Guest', icon: Car, onClick: () => setRole('guest') },
+          { value: 'host', label: 'Host', icon: Banknote, onClick: () => setRole('host') }
+        ]}
+        value={role}
+      />
+
+      {/* ── Registration form ── */}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <AuthField
+          id="reg-name"
+          label="Full Legal Name"
+          icon={User}
+          type="text"
+          required
+          autoComplete="name"
+          placeholder="Rahul Sharma"
+          value={form.name}
+          onChange={set('name')}
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <AuthField
+            id="reg-email"
+            label="Email"
+            icon={Mail}
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="rahul@example.com"
+            value={form.email}
+            onChange={set('email')}
+          />
+          <AuthField
+            id="reg-phone"
+            label="Mobile"
+            icon={Phone}
+            type="tel"
+            required
+            autoComplete="tel"
+            placeholder="+91 98765 43210"
+            value={form.phone}
+            onChange={set('phone')}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <AuthField
+            id="reg-password"
+            label="Password"
+            icon={Lock}
+            type="password"
+            required
+            autoComplete="new-password"
+            placeholder="••••••••"
+            value={form.password}
+            onChange={set('password')}
+            trailing={health ? <span className={`text-[10px] font-semibold ${health}`}>8+ chars</span> : null}
+          />
+          <AuthField
+            id="reg-confirm"
+            label="Confirm Password"
+            icon={KeyRound}
+            type="password"
+            required
+            autoComplete="new-password"
+            placeholder="••••••••"
+            value={form.confirmPassword}
+            onChange={set('confirmPassword')}
+          />
+        </div>
+
+        <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={agreeTerms}
+            onChange={(e) => setAgreeTerms(e.target.checked)}
+            className="w-4 h-4 accent-amber-500 rounded cursor-pointer bg-zinc-900"
+          />
+          <span>I agree to DriveShare Terms of Service & Privacy Policy</span>
+        </label>
+
+        <AuthButton type="submit" loading={loading} icon={ArrowRight} iconPosition="right">
+          Create Account
+        </AuthButton>
+      </form>
     </div>
   );
 }

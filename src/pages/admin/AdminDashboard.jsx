@@ -6,7 +6,8 @@ import * as adminService from '../../services/adminService';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import StatCard from '../../components/common/StatCard';
 import Badge from '../../components/common/Badge';
-import Button from '../../components/common/Button';
+import SectionHeading from '../../components/common/SectionHeading';
+import Reveal from '../../components/motion/Reveal';
 import {
   TrendingUp,
   Users,
@@ -15,8 +16,7 @@ import {
   ShieldCheck,
   Activity,
   ArrowUpRight,
-  AlertTriangle,
-  FileText
+  AlertTriangle
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -46,134 +46,153 @@ export default function AdminDashboard() {
   const activeFleet = stats.cars || cars.length;
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-dark-900 via-dark-850 to-dark-900 border border-white/10 shadow-2xl relative overflow-hidden">
-        <div className="space-y-1.5 z-10">
-          <Badge variant="rose" size="sm">HEADQUARTERS CONTROL</Badge>
-          <h1 className="text-2xl sm:text-3xl font-black text-white font-display tracking-tight">
-            DriveShare Master Admin Console
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300">
-            Real-time platform telemetry, marketplace liquidity, fleet compliance, and dispute resolution.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 z-10">
-          <Link to="/admin/reports">
-            <Button variant="primary" size="md" icon={FileText} className="shadow-glow-cyan">
-              Analytics Reports
-            </Button>
-          </Link>
-        </div>
-      </div>
+    <div className="space-y-8 sm:space-y-10 max-w-6xl mx-auto">
+      {/* Page Header */}
+      <SectionHeading
+        kicker="Admin Console"
+        title="Platform Command"
+        titleAccent="Center."
+        description="Real-time platform telemetry, marketplace liquidity, fleet compliance, and dispute resolution."
+        linkLabel="Analytics Reports"
+        linkTo="/admin/reports"
+      />
 
       {/* Primary KPI Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="Platform GMV"
-          value={`₹${(totalGMV / 100000).toFixed(2)} Cr`}
-          subtitle="Gross Bookings Value"
-          trend="+34.2% MoM"
-          trendPositive={true}
-          icon={TrendingUp}
-          accentColor="emerald"
-        />
-        <StatCard
-          title="Platform Net Cut"
-          value={`₹${(platformRevenue / 100000).toFixed(2)} Cr`}
-          subtitle="15% Take Rate Revenue"
-          icon={Activity}
-          accentColor="cyan"
-        />
-        <StatCard
-          title="Active Live Fleet"
-          value={activeFleet}
-          subtitle="Across 7 Indian Metros"
-          icon={Car}
-          accentColor="indigo"
-        />
-        <StatCard
-          title="Registered Members"
-          value={totalMembers.toLocaleString('en-IN')}
-          subtitle="Hosts & Verified Guests"
-          icon={Users}
-          accentColor="amber"
-        />
-      </div>
+      <Reveal y={18} duration={0.8}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <StatCard
+            title="Platform GMV"
+            value={`₹${(totalGMV / 100000).toFixed(2)} Cr`}
+            subtitle="Gross Bookings Value"
+            trend="+34.2% MoM"
+            trendPositive={true}
+            icon={TrendingUp}
+            accentColor="emerald"
+          />
+          <StatCard
+            title="Platform Net Cut"
+            value={`₹${(platformRevenue / 100000).toFixed(2)} Cr`}
+            subtitle="15% Take Rate Revenue"
+            icon={Activity}
+            accentColor="cyan"
+          />
+          <StatCard
+            title="Active Live Fleet"
+            value={activeFleet}
+            subtitle="Across 7 Indian Metros"
+            icon={Car}
+            accentColor="indigo"
+          />
+          <StatCard
+            title="Registered Members"
+            value={totalMembers.toLocaleString('en-IN')}
+            subtitle="Hosts & Verified Guests"
+            icon={Users}
+            accentColor="amber"
+          />
+        </div>
+      </Reveal>
 
       {/* System Health & Insurance Monitoring */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="p-6 rounded-2xl bg-dark-900/80 border border-white/10 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-white uppercase tracking-wider">Insurance Pool</span>
-            <Badge variant="emerald" size="sm">HEALTHY</Badge>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+        <Reveal y={16} duration={0.8}>
+          <div className="glass-card rounded-2xl p-5 sm:p-6 h-full space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="w-9 h-9 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                  <ShieldCheck className="w-4 h-4" />
+                </span>
+                <span className="kicker text-slate-400">Insurance Pool</span>
+              </div>
+              <Badge variant="emerald" size="sm">HEALTHY</Badge>
+            </div>
+            <div className="display text-2xl sm:text-3xl text-white tracking-tight">₹50,00,000</div>
+            <p className="text-xs text-slate-500">Zero active critical claims. Underwriting ratio: 0.12%.</p>
           </div>
-          <div className="text-2xl font-black text-white font-display">₹50,00,000</div>
-          <p className="text-xs text-slate-400">Zero active critical claims. Underwriting ratio: 0.12%.</p>
-        </div>
+        </Reveal>
 
-        <div className="p-6 rounded-2xl bg-dark-900/80 border border-white/10 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-white uppercase tracking-wider">Verification Pipeline</span>
-            <Badge variant="cyan" size="sm">24 PENDING</Badge>
+        <Reveal y={16} delay={0.08} duration={0.8}>
+          <div className="glass-card rounded-2xl p-5 sm:p-6 h-full space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="w-9 h-9 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                  <ShieldCheck className="w-4 h-4" />
+                </span>
+                <span className="kicker text-slate-400">Verification Pipeline</span>
+              </div>
+              <Badge variant="cyan" size="sm">24 PENDING</Badge>
+            </div>
+            <div className="display text-2xl sm:text-3xl text-white tracking-tight">99.4% Pass</div>
+            <p className="text-xs text-slate-500">Automated Indian driving license and Aadhaar match.</p>
           </div>
-          <div className="text-2xl font-black text-white font-display">99.4% Pass</div>
-          <p className="text-xs text-slate-400">Automated Indian driving license and Aadhaar match.</p>
-        </div>
+        </Reveal>
 
-        <div className="p-6 rounded-2xl bg-dark-900/80 border border-white/10 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-white uppercase tracking-wider">Server Telematics</span>
-            <Badge variant="emerald" size="sm">99.98% UPTIME</Badge>
+        <Reveal y={16} delay={0.16} duration={0.8}>
+          <div className="glass-card rounded-2xl p-5 sm:p-6 h-full space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="w-9 h-9 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                  <Activity className="w-4 h-4" />
+                </span>
+                <span className="kicker text-slate-400">Server Telematics</span>
+              </div>
+              <Badge variant="emerald" size="sm">99.98% UPTIME</Badge>
+            </div>
+            <div className="display text-2xl sm:text-3xl text-white tracking-tight">42ms Latency</div>
+            <p className="text-xs text-slate-500">Real-time GPS tracking and geofencing active.</p>
           </div>
-          <div className="text-2xl font-black text-white font-display">42ms Latency</div>
-          <p className="text-xs text-slate-400">Real-time GPS tracking and geofencing active.</p>
-        </div>
+        </Reveal>
       </div>
 
       {/* Live Bookings Stream */}
-      <div className="p-6 rounded-3xl bg-dark-900 border border-white/10 space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-white font-display">
-            Recent System Bookings Stream
-          </h3>
-          <Link to="/admin/bookings" className="text-xs font-bold text-cyan-400 hover:underline">
-            View All ({bookings.length}) &rarr;
-          </Link>
-        </div>
+      <Reveal y={18} duration={0.8}>
+        <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div className="flex items-center justify-between gap-4">
+            <h3 className="display text-lg text-white tracking-tight flex items-center gap-2.5">
+              <CalendarCheck className="w-5 h-5 text-cyan-400" />
+              Recent System Bookings Stream
+            </h3>
+            <Link
+              to="/admin/bookings"
+              className="group inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-cyan-400 transition-colors tracking-wide uppercase border-b border-white/15 hover:border-cyan-400/50 pb-1 shrink-0"
+            >
+              View All ({bookings.length})
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-white/10 text-slate-400 font-mono uppercase tracking-wider">
-                <th className="pb-3">Booking ID</th>
-                <th className="pb-3">Car</th>
-                <th className="pb-3">Guest</th>
-                <th className="pb-3">Host</th>
-                <th className="pb-3">Amount</th>
-                <th className="pb-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {bookings.map((b) => (
-                <tr key={b.id} className="hover:bg-white/5 transition-colors">
-                  <td className="py-3 font-mono font-bold text-cyan-400">#{b.id}</td>
-                  <td className="py-3 font-bold text-white">{b.carName}</td>
-                  <td className="py-3 text-slate-300">{b.guestName}</td>
-                  <td className="py-3 text-slate-300">{b.hostName}</td>
-                  <td className="py-3 font-mono text-emerald-400 font-bold">₹{b.totalAmount?.toLocaleString('en-IN')}</td>
-                  <td className="py-3">
-                    <Badge variant={b.status === 'CONFIRMED' ? 'cyan' : 'emerald'} size="sm">
-                      {b.status}
-                    </Badge>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-white/10 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                  <th className="pb-3 pr-4 whitespace-nowrap">Booking ID</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Car</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Guest</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Host</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Amount</th>
+                  <th className="pb-3 whitespace-nowrap">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-white/[0.05]">
+                {bookings.map((b) => (
+                  <tr key={b.id} className="hover:bg-white/[0.03] transition-colors">
+                    <td className="py-3.5 pr-4 font-mono font-bold text-cyan-400 whitespace-nowrap">#{b.id}</td>
+                    <td className="py-3.5 pr-4 font-bold text-white">{b.carName}</td>
+                    <td className="py-3.5 pr-4 text-slate-300">{b.guestName}</td>
+                    <td className="py-3.5 pr-4 text-slate-300">{b.hostName}</td>
+                    <td className="py-3.5 pr-4 font-mono font-bold text-emerald-400 whitespace-nowrap">₹{b.totalAmount?.toLocaleString('en-IN')}</td>
+                    <td className="py-3.5">
+                      <Badge variant={b.status === 'CONFIRMED' ? 'cyan' : 'emerald'} size="sm">
+                        {b.status}
+                      </Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </Reveal>
     </div>
   );
 }

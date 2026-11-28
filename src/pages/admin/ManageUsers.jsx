@@ -4,6 +4,8 @@ import * as adminService from '../../services/adminService';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
+import SectionHeading from '../../components/common/SectionHeading';
+import Reveal from '../../components/motion/Reveal';
 import { useToast } from '../../context/ToastContext';
 import { Users, Search, ShieldCheck, UserX, UserCheck, Shield } from 'lucide-react';
 
@@ -71,41 +73,36 @@ export default function ManageUsers() {
   };
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
-        <div>
-          <Badge variant="rose" size="sm" className="mb-1.5">USER DIRECTORY</Badge>
-          <h1 className="text-2xl sm:text-3xl font-black text-white font-display tracking-tight">
-            Manage Registered Members
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300">
-            Audit driver license credentials, Superhost approvals, and account access.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-8 sm:space-y-10 max-w-6xl mx-auto">
+      {/* Page Header */}
+      <SectionHeading
+        kicker="User Directory"
+        title="Manage Registered Members"
+        description="Audit driver license credentials, Superhost approvals, and account access."
+      />
 
       {/* Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search by name, email, or city..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-dark-900 border border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+            className="w-full bg-dark-900/70 border border-white/[0.07] rounded-full pl-10 pr-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/40 focus:bg-dark-900 transition-colors"
           />
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           {['all', 'guest', 'host', 'admin'].map(r => (
             <button
               key={r}
               onClick={() => setRoleFilter(r)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold capitalize transition-all ${
+              className={`px-4 py-2 rounded-full text-xs font-bold capitalize tracking-wide transition-all ${
                 roleFilter === r
                   ? 'bg-cyan-500 text-dark-950 shadow-glow-cyan'
-                  : 'bg-dark-900 border border-white/10 text-slate-400 hover:text-white'
+                  : 'bg-dark-900/70 border border-white/[0.07] text-slate-400 hover:text-white hover:border-white/20'
               }`}
             >
               {r}
@@ -115,63 +112,74 @@ export default function ManageUsers() {
       </div>
 
       {/* Users Table */}
-      <div className="p-6 rounded-3xl bg-dark-900 border border-white/10 space-y-4">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-white/10 text-slate-400 font-mono uppercase tracking-wider">
-                <th className="pb-3">User</th>
-                <th className="pb-3">Role</th>
-                <th className="pb-3">City</th>
-                <th className="pb-3">Status</th>
-                <th className="pb-3">Rating</th>
-                <th className="pb-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {filtered.map((u) => (
-                <tr key={u.id} className="hover:bg-white/5 transition-colors">
-                  <td className="py-3.5">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={u.avatar}
-                        alt={u.name}
-                        className="w-8 h-8 rounded-lg object-cover border border-white/10"
-                      />
-                      <div>
-                        <span className="font-bold text-white block">{u.name}</span>
-                        <span className="text-[11px] text-slate-400 font-mono">{u.email}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="py-3.5 capitalize">
-                    <Badge variant={u.role === 'admin' ? 'rose' : u.role === 'host' ? 'superhost' : 'cyan'} size="sm">
-                      {u.role}
-                    </Badge>
-                  </td>
-                  <td className="py-3.5 text-slate-300">{u.city}</td>
-                  <td className="py-3.5">
-                    <span className={`inline-flex items-center gap-1 font-semibold ${u.verified ? 'text-emerald-400' : 'text-rose-400'}`}>
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      {u.verified ? 'Verified DL' : 'Pending'}
-                    </span>
-                  </td>
-                  <td className="py-3.5 font-bold text-amber-400">{u.rating || 5.0} ★</td>
-                  <td className="py-3.5 text-right">
-                    <Button
-                      variant={u.verified ? "ghost" : "primary"}
-                      size="sm"
-                      onClick={() => toggleVerify(u.id)}
-                    >
-                      {u.verified ? "Suspend" : "Approve DL"}
-                    </Button>
-                  </td>
+      <Reveal y={18} duration={0.8}>
+        <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <h3 className="display text-lg text-white tracking-tight flex items-center gap-2.5">
+              <Users className="w-5 h-5 text-cyan-400" />
+              Member Directory
+            </h3>
+            <Badge variant="cyan" size="sm" dot>{filtered.length} ROWS</Badge>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-white/10 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                  <th className="pb-3 pr-4 whitespace-nowrap">User</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Role</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">City</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Status</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Rating</th>
+                  <th className="pb-3 text-right whitespace-nowrap">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-white/[0.05]">
+                {filtered.map((u) => (
+                  <tr key={u.id} className="hover:bg-white/[0.03] transition-colors">
+                    <td className="py-3.5 pr-4">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={u.avatar}
+                          alt={u.name}
+                          className="w-9 h-9 rounded-xl object-cover border border-white/10"
+                        />
+                        <div>
+                          <span className="font-bold text-white block">{u.name}</span>
+                          <span className="text-[11px] text-slate-400 font-mono">{u.email}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3.5 pr-4 capitalize">
+                      <Badge variant={u.role === 'admin' ? 'rose' : u.role === 'host' ? 'superhost' : 'cyan'} size="sm">
+                        {u.role}
+                      </Badge>
+                    </td>
+                    <td className="py-3.5 pr-4 text-slate-300">{u.city}</td>
+                    <td className="py-3.5 pr-4">
+                      <span className={`inline-flex items-center gap-1 font-semibold ${u.verified ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        {u.verified ? 'Verified DL' : 'Pending'}
+                      </span>
+                    </td>
+                    <td className="py-3.5 pr-4 font-bold text-amber-400">{u.rating || 5.0} ★</td>
+                    <td className="py-3.5 text-right space-x-2">
+                      <Button
+                        variant={u.verified ? "ghost" : "success"}
+                        size="sm"
+                        className={u.verified ? "text-rose-400 hover:text-rose-300 hover:bg-rose-500/10" : ""}
+                        onClick={() => toggleVerify(u.id)}
+                      >
+                        {u.verified ? "Suspend" : "Approve DL"}
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </Reveal>
     </div>
   );
 }

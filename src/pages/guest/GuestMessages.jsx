@@ -113,8 +113,9 @@ export default function GuestMessages() {
     <div className="max-w-6xl mx-auto h-[calc(100vh-140px)] min-h-[550px] rounded-3xl bg-dark-900 border border-white/10 overflow-hidden shadow-2xl flex flex-col md:flex-row">
       {/* Left Conversations Sidebar */}
       <div className="w-full md:w-80 border-r border-white/10 bg-dark-950/60 flex flex-col shrink-0">
-        <div className="p-4 border-b border-white/10">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+        <div className="p-5 border-b border-white/[0.08]">
+          <span className="kicker text-cyan-400 block mb-1.5">Inbox</span>
+          <h3 className="display text-lg text-white tracking-tight">
             Messages & Host Chats
           </h3>
         </div>
@@ -128,7 +129,7 @@ export default function GuestMessages() {
                 key={c.id}
                 onClick={() => setActiveHostId(c.hostId)}
                 className={`w-full p-4 flex items-start gap-3 text-left transition-all ${
-                  isSelected ? 'bg-cyan-500/10 border-l-4 border-cyan-400' : 'hover:bg-white/5'
+                  isSelected ? 'bg-cyan-500/[0.08] border-l-2 border-cyan-400' : 'hover:bg-white/5 border-l-2 border-transparent'
                 }`}
               >
                 <img
@@ -141,7 +142,7 @@ export default function GuestMessages() {
                     <h4 className="text-xs font-bold text-white truncate">{c.hostName}</h4>
                     <span className="text-[10px] text-slate-400">{lastMsg?.time}</span>
                   </div>
-                  <span className="text-[11px] font-semibold text-cyan-400 truncate block">
+                  <span className="kicker text-cyan-400 truncate block">
                     {c.carName}
                   </span>
                   <p className="text-[11px] text-slate-400 truncate mt-0.5">
@@ -190,7 +191,7 @@ export default function GuestMessages() {
         {/* Message Thread */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
           <div className="text-center">
-            <span className="text-[10px] font-mono text-slate-500 bg-dark-950/80 px-3 py-1 rounded-full border border-white/5">
+            <span className="text-[10px] font-mono text-slate-400 bg-dark-950/70 px-3 py-1.5 rounded-full border border-white/[0.07]">
               Trip #{activeConv.bookingId} • End-to-End Encrypted DriveShare Chat
             </span>
           </div>

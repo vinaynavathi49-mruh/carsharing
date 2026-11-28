@@ -12,6 +12,7 @@ import { SceneProvider } from './context/SceneContext';
 // Layouts
 import MainLayout from './layouts/MainLayout';
 import DashboardLayout from './layouts/DashboardLayout';
+import AuthLayout from './layouts/AuthLayout';
 
 // Public Pages
 import Home from './pages/public/Home';
@@ -23,6 +24,7 @@ import About from './pages/public/About';
 import Contact from './pages/public/Contact';
 import Login from './pages/public/Login';
 import Register from './pages/public/Register';
+import AuthCallback from './pages/public/AuthCallback';
 
 // Guest Dashboard Pages
 import GuestDashboard from './pages/guest/GuestDashboard';
@@ -72,9 +74,16 @@ export default function App() {
                     <Route path="/become-host" element={<BecomeHost />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/contact" element={<Contact />} />
+                  </Route>
+
+                  {/* Cinematic Auth Pages */}
+                  <Route element={<AuthLayout />}>
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
                   </Route>
+
+                  {/* OAuth popup callback */}
+                  <Route path="/auth/callback" element={<AuthCallback />} />
 
                   {/* Guest Portal */}
                   <Route path="/guest" element={<RoleGuard allowedRoles={['guest']}><DashboardLayout /></RoleGuard>}>

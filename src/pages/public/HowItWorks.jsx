@@ -1,80 +1,76 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Badge from '../../components/common/Badge';
+import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../components/common/Button';
-import {
-  Compass,
-  CalendarCheck,
-  KeyRound,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
-  DollarSign,
-  UserCheck,
-  ChevronDown,
-  ChevronUp,
-  ArrowRight,
-  Zap,
-  Car
-} from 'lucide-react';
+import SectionHeading, { Kicker } from '../../components/common/SectionHeading';
+import Reveal from '../../components/motion/Reveal';
+import { Sparkles, TrendingUp, Zap, ArrowRight, Compass } from 'lucide-react';
+
+const EASE = [0.16, 1, 0.3, 1];
+
+const GUEST_CARDS = [
+  {
+    code: '01 // SELECTION',
+    title: 'Choose Your Fleet',
+    text: 'Select from an exclusive, vetted fleet of high-performance supercars and luxury SUVs.',
+    image: 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    code: '02 // ACCESS',
+    title: 'Seamless Unlock',
+    text: 'Verify your identity digitally and unlock your machine directly via contactless keyless entry.',
+    image: 'https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    code: '03 // DRIVE',
+    title: 'Thrill On Demand',
+    text: 'Enjoy unlimited performance with comprehensive insurance and 24/7 VIP road assistance.',
+    image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=80',
+  },
+];
+
+const HOST_CARDS = [
+  {
+    code: '01 // LISTING',
+    title: 'List Your Asset',
+    text: 'Set your own custom schedule, daily rates, and instant booking preferences.',
+    image: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    code: '02 // VERIFICATION',
+    title: 'Vetted Drivers Only',
+    text: 'Every guest passes strict identity, criminal background, and driving history checks.',
+    image: 'https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    code: '03 // REVENUE',
+    title: 'Passive Yield',
+    text: 'Receive direct automated payouts after every trip with up to $2M in liability coverage.',
+    image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1400&q=80',
+  },
+];
+
+const gridVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.15 },
+  },
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: EASE },
+  },
+};
 
 export default function HowItWorks() {
   const [activeTab, setActiveTab] = useState('guest'); // guest, host
   const [openFaq, setOpenFaq] = useState(null);
 
-  const guestSteps = [
-    {
-      num: '01',
-      title: 'Find Your Dream Vehicle',
-      desc: 'Browse our curated fleet of luxury supercars, electric sedans, and off-road SUVs across Indian cities with transparent daily pricing.',
-      icon: Compass
-    },
-    {
-      num: '02',
-      title: 'Seamless Digital Reservation',
-      desc: 'Pick your trip dates, select custom doorstep delivery or hub pickup, and choose your preferred insurance protection tier.',
-      icon: CalendarCheck
-    },
-    {
-      num: '03',
-      title: 'Scan QR & Hit the Road',
-      desc: 'Meet your verified Superhost, inspect the car with our guided checklist, scan your digital boarding QR ticket, and enjoy your journey.',
-      icon: KeyRound
-    },
-    {
-      num: '04',
-      title: 'Effortless Return & Release',
-      desc: 'Return the car at agreed hub. Your security deposit hold is automatically released within 2 hours after return inspection.',
-      icon: ShieldCheck
-    }
-  ];
-
-  const hostSteps = [
-    {
-      num: '01',
-      title: 'List Your Car in 5 Minutes',
-      desc: 'Enter vehicle details, upload high-res photos, set custom daily rental rates and security deposit limits.',
-      icon: Car
-    },
-    {
-      num: '02',
-      title: 'Control Your Calendar',
-      desc: 'Accept or decline reservation requests with full visibility into the guest profile, ratings, and verified driving credentials.',
-      icon: UserCheck
-    },
-    {
-      num: '03',
-      title: 'Hand Over with Peace of Mind',
-      desc: 'Every trip is backed by ₹50 Lakh comprehensive insurance and 24/7 roadside assistance, so your car is always protected.',
-      icon: ShieldCheck
-    },
-    {
-      num: '04',
-      title: 'Get Paid Direct to Bank',
-      desc: 'Receive automatic weekly direct bank transfers with transparent revenue tracking and detailed earnings statements.',
-      icon: DollarSign
-    }
-  ];
+  const cards = activeTab === 'guest' ? GUEST_CARDS : HOST_CARDS;
 
   const faqs = [
     {
@@ -96,98 +92,148 @@ export default function HowItWorks() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-20">
-      {/* Header */}
-      <div className="text-center max-w-3xl mx-auto space-y-4">
-        <Badge variant="cyan" size="sm">HOW DRIVESHARE WORKS</Badge>
-        <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight font-display">
-          Premium Car Sharing, Made Simple.
-        </h1>
-        <p className="text-base text-slate-300">
-          Whether you want to drive extraordinary vehicles or earn substantial revenue from your parked car, DriveShare makes mobility effortless.
-        </p>
+    <div className="pb-20 sm:pb-28 bg-noise">
+      {/* Hero */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24">
+        <div className="text-center max-w-3xl mx-auto space-y-7">
+          <Reveal>
+            <Kicker className="text-cyan-400 block mb-4">How DriveShare Works</Kicker>
+            <h1 className="display text-4xl sm:text-5xl lg:text-6xl text-neutral-900 dark:text-white tracking-tight leading-[1.03]">
+              Premium Car Sharing,{' '}
+              <span className="gradient-text-accent">Made Simple.</span>
+            </h1>
+            <p className="text-sm sm:text-base text-neutral-600 dark:text-slate-400 leading-relaxed mt-6">
+              Whether you want to drive extraordinary vehicles or earn substantial revenue from your parked car, DriveShare makes mobility effortless.
+            </p>
+          </Reveal>
 
-        {/* Tab Switcher */}
-        <div className="inline-flex p-1.5 rounded-2xl bg-dark-900 border border-white/10 mt-6">
-          <button
-            onClick={() => setActiveTab('guest')}
-            className={`px-6 py-2.5 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'guest'
-                ? 'bg-cyan-500 text-dark-950 shadow-glow-cyan'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            For Guests (Renting)
-          </button>
-          <button
-            onClick={() => setActiveTab('host')}
-            className={`px-6 py-2.5 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'host'
-                ? 'bg-cyan-500 text-dark-950 shadow-glow-cyan'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            For Car Owners (Hosts)
-          </button>
-        </div>
-      </div>
-
-      {/* Steps Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {(activeTab === 'guest' ? guestSteps : hostSteps).map((step) => {
-          const Icon = step.icon;
-          return (
-            <div
-              key={step.num}
-              className="p-6 rounded-2xl bg-dark-900/70 border border-white/10 backdrop-blur-xl relative group hover:border-cyan-500/40 hover:-translate-y-1 transition-all duration-300"
-            >
-              <span className="text-3xl font-black text-cyan-400/20 font-mono absolute top-4 right-4">
-                {step.num}
-              </span>
-              <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <Icon className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2 font-display">{step.title}</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">{step.desc}</p>
+          <Reveal delay={0.1}>
+            <div className="inline-flex p-1.5 rounded-full glass-panel mt-9">
+              <button
+                onClick={() => setActiveTab('guest')}
+                className={`px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
+                  activeTab === 'guest'
+                    ? 'bg-cyan-500 text-dark-950 shadow-glow-cyan'
+                    : 'text-neutral-500 dark:text-slate-400 hover:text-neutral-900 dark:hover:text-white'
+                }`}
+              >
+                For Guests (Renting)
+              </button>
+              <button
+                onClick={() => setActiveTab('host')}
+                className={`px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
+                  activeTab === 'host'
+                    ? 'bg-cyan-500 text-dark-950 shadow-glow-cyan'
+                    : 'text-neutral-500 dark:text-slate-400 hover:text-neutral-900 dark:hover:text-white'
+                }`}
+              >
+                For Car Owners (Hosts)
+              </button>
             </div>
-          );
-        })}
-      </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Cinematic 3-card film canvas */}
+      <section className="max-w-7xl mx-auto px-6 mt-12">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            className="grid grid-cols-1 md:grid-cols-3 gap-6"
+            variants={gridVariants}
+            initial="hidden"
+            animate="visible"
+            exit={{ opacity: 0, transition: { duration: 0.25, ease: 'easeIn' } }}
+          >
+            {cards.map((card, i) => (
+              <motion.article
+                key={`${activeTab}-${i}`}
+                variants={cardVariants}
+                className="group relative overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-neutral-900/60 backdrop-blur-md transition-all duration-500 hover:border-amber-500/50 hover:-translate-y-1"
+              >
+                {/* Film still */}
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-smooth group-hover:scale-105"
+                  />
+                  {/* dark vignette overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-dark-950/90 via-dark-950/20 to-black/40 pointer-events-none" />
+                  {/* gold frame accent */}
+                  <span className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-amber-500/0 via-amber-500/60 to-amber-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                </div>
+
+                {/* Glass body */}
+                <div className="p-6 sm:p-7">
+                  <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.2em] text-amber-400">
+                    <span className="w-8 h-px bg-amber-400/70" />
+                    [ {card.code} ]
+                  </span>
+                  <h3 className="text-xl font-bold text-neutral-900 dark:text-white mt-3.5">{card.title}</h3>
+                  <p className="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed mt-2">{card.text}</p>
+                </div>
+              </motion.article>
+            ))}
+          </motion.div>
+        </AnimatePresence>
+      </section>
 
       {/* Trust & Guarantee Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-dark-900 via-dark-850 to-dark-900 border border-white/10 p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="space-y-2">
-          <Badge variant="emerald" size="sm">CONFIDENCE GUARANTEED</Badge>
-          <h3 className="text-2xl font-bold text-white font-display">
-            Ready to experience the future of car sharing?
-          </h3>
-          <p className="text-xs text-slate-400 max-w-lg">
-            Join over 25,000+ drivers and car enthusiasts experiencing curated mobility across India.
-          </p>
-        </div>
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 mt-24 sm:mt-32">
+        <div className="relative overflow-hidden rounded-3xl border border-white/[0.09] bg-gradient-to-br from-dark-900 via-dark-925 to-dark-950 p-8 sm:p-14 shadow-card">
+          <div className="absolute -top-32 -right-24 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="flex items-center gap-3">
-          <Link to="/explore">
-            <Button variant="primary" size="md" icon={Compass}>
-              Explore Fleet
-            </Button>
-          </Link>
-          <Link to="/become-host">
-            <Button variant="secondary" size="md" icon={KeyRound}>
-              Become a Host
-            </Button>
-          </Link>
+          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400">
+                <Sparkles className="w-3.5 h-3.5" /> Confidence Guaranteed
+              </span>
+              <h2 className="display text-3xl sm:text-4xl text-white tracking-tight leading-[1.05]">
+                Ready to experience the future of car sharing?
+              </h2>
+              <p className="text-sm text-slate-400 max-w-xl leading-relaxed">
+                Join over 25,000+ drivers and car enthusiasts experiencing curated mobility across India.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5 flex flex-col items-start lg:items-end gap-8">
+              <div className="flex flex-col sm:flex-row items-center gap-3">
+                <Link to="/explore">
+                  <Button variant="primary" size="lg" icon={Compass}>
+                    Explore Fleet
+                  </Button>
+                </Link>
+                <Link to="/become-host">
+                  <Button variant="outline" size="lg" icon={ArrowRight} iconPosition="right">
+                    Become a Host
+                  </Button>
+                </Link>
+              </div>
+              <div className="flex flex-wrap items-center gap-6 text-xs text-slate-400">
+                <span className="inline-flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-emerald-400" /> Weekly host payouts
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-cyan-400" /> Instant digital pickup
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* FAQ Section */}
-      <div className="max-w-3xl mx-auto space-y-6">
-        <div className="text-center space-y-2">
-          <Badge variant="cyan" size="sm">FAQ</Badge>
-          <h2 className="text-2xl sm:text-3xl font-black text-white font-display">
-            Frequently Asked Questions
-          </h2>
-        </div>
+      <section className="max-w-3xl mx-auto px-5 sm:px-8 mt-24 sm:mt-32">
+        <SectionHeading
+          align="center"
+          kicker="FAQ"
+          title="Frequently Asked"
+          titleAccent="Questions."
+          className="mb-12"
+        />
 
         <div className="space-y-3">
           {faqs.map((faq, idx) => {
@@ -195,17 +241,21 @@ export default function HowItWorks() {
             return (
               <div
                 key={idx}
-                className="rounded-xl bg-dark-900/60 border border-white/10 overflow-hidden transition-colors"
+                className="rounded-xl glass-card overflow-hidden transition-colors"
               >
                 <button
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="w-full p-4 text-left flex items-center justify-between text-sm font-bold text-white hover:text-cyan-300 transition-colors"
+                  className="w-full p-5 text-left flex items-center justify-between gap-4 text-sm font-bold text-neutral-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors"
                 >
-                  <span>{faq.q}</span>
-                  {isOpen ? <ChevronUp className="w-4 h-4 text-cyan-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                  <span className="leading-relaxed">{faq.q}</span>
+                  <span className={`transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}>
+                    <svg className="w-4 h-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-4 text-xs text-slate-300 leading-relaxed border-t border-white/5 pt-2">
+                  <div className="px-5 pb-5 text-sm text-neutral-600 dark:text-slate-400 leading-relaxed border-t border-neutral-200 dark:border-white/[0.07] pt-4">
                     {faq.a}
                   </div>
                 )}
@@ -213,7 +263,7 @@ export default function HowItWorks() {
             );
           })}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

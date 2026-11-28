@@ -61,6 +61,60 @@ export async function signIn(email, password) {
   return { user: data.user, profile };
 }
 
+/**
+ * Build the Google OAuth authorization URL (popup flow).
+ * The returned URL is opened in a popup; Supabase redirects back to
+ * `/auth/callback` with the session, which the popup page saves to
+ * localStorage (shared with the opener) before closing itself.
+ *
+ * Errors (provider not enabled, `validation_failed`, incomplete config) are
+ * translated to a single safe, inline-friendly message so we never hand the
+ * caller a URL that would open a popup showing raw Supabase JSON.
+ */
+export const GOOGLE_CONFIG_ERROR =
+  'Google Sign-In is not configured yet in Supabase. Please use Email or Demo Login.';
+
+function isGoogleConfigError(raw) {
+  return /validation_failed|not configured|provider[^a-z]*not.*enabled|is not enabled|enterprise|unable to authorize|flow state|redirect[^a-z]*not.*allow|signup[^a-z]*not.*enabled/i.test(
+    raw || ''
+  );
+}
+
+export async function getGoogleOAuthUrl() {
+  if (!isSupabaseConfigured) {
+    throw new Error(GOOGLE_CONFIG_ERROR);
+  }
+
+  let data;
+  let error;
+  try {
+    ({ data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        skipBrowserRedirect: true
+      }
+    }));
+  } catch (err) {
+    throw new Error(
+      isGoogleConfigError(err?.message)
+        ? GOOGLE_CONFIG_ERROR
+        : toFriendlyError(err, GOOGLE_CONFIG_ERROR).message
+    );
+  }
+
+  // A missing/error response or a non-HTTP url means the Google provider
+  // isn't usable — surface the clean message instead of opening a JSON-error popup.
+  if (error || !data?.url || !/^https?:\/\//.test(data.url)) {
+    const raw = error?.message || error?.error_description || '';
+    throw new Error(
+      isGoogleConfigError(raw) ? GOOGLE_CONFIG_ERROR : toFriendlyError(error, GOOGLE_CONFIG_ERROR).message
+    );
+  }
+
+  return data.url;
+}
+
 export async function signUp({ email, password, fullName, phone, city, role = 'guest' }) {
   const { data, error } = await supabase.auth.signUp({
     email,

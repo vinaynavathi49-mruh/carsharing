@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useBookings } from '../../context/BookingContext';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
+import SectionHeading from '../../components/common/SectionHeading';
+import Reveal from '../../components/motion/Reveal';
 import { CalendarCheck, Search, QrCode } from 'lucide-react';
 import Modal from '../../components/common/Modal';
 import BookingTicketQR from '../../components/booking/BookingTicketQR';
@@ -20,75 +22,82 @@ export default function ManageBookings() {
   });
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
-        <div>
-          <Badge variant="rose" size="sm" className="mb-1.5">TRANSACTIONS & TRIPS</Badge>
-          <h1 className="text-2xl sm:text-3xl font-black text-white font-display tracking-tight">
-            Manage Platform Bookings
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300">
-            Audit reservations, issue full/partial refunds, and inspect generated digital QR passes.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-8 sm:space-y-10 max-w-6xl mx-auto">
+      {/* Page Header */}
+      <SectionHeading
+        kicker="Transactions & Trips"
+        title="Manage Platform Bookings"
+        description="Audit reservations, issue full/partial refunds, and inspect generated digital QR passes."
+      />
 
+      {/* Search Bar */}
       <div className="relative">
-        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           placeholder="Search by booking ID, car, guest name..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full bg-dark-900 border border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+          className="w-full bg-dark-900/70 border border-white/[0.07] rounded-full pl-10 pr-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/40 focus:bg-dark-900 transition-colors"
         />
       </div>
 
-      <div className="p-6 rounded-3xl bg-dark-900 border border-white/10 space-y-4">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-white/10 text-slate-400 font-mono uppercase tracking-wider">
-                <th className="pb-3">Booking ID</th>
-                <th className="pb-3">Vehicle</th>
-                <th className="pb-3">Guest</th>
-                <th className="pb-3">Host</th>
-                <th className="pb-3">Duration</th>
-                <th className="pb-3">Total Fare</th>
-                <th className="pb-3">Status</th>
-                <th className="pb-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {filtered.map((b) => (
-                <tr key={b.id} className="hover:bg-white/5 transition-colors">
-                  <td className="py-3.5 font-mono font-bold text-cyan-400">#{b.id}</td>
-                  <td className="py-3.5 font-bold text-white">{b.carName}</td>
-                  <td className="py-3.5 text-slate-300">{b.guestName}</td>
-                  <td className="py-3.5 text-slate-300">{b.hostName}</td>
-                  <td className="py-3.5 text-slate-400">{b.days} Days</td>
-                  <td className="py-3.5 font-mono font-bold text-emerald-400">₹{b.totalAmount?.toLocaleString('en-IN')}</td>
-                  <td className="py-3.5">
-                    <Badge variant={b.status === 'CONFIRMED' ? 'cyan' : b.status === 'COMPLETED' ? 'emerald' : 'rose'} size="sm">
-                      {b.status}
-                    </Badge>
-                  </td>
-                  <td className="py-3.5 text-right space-x-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon={QrCode}
-                      onClick={() => setSelectedTicket(b)}
-                    >
-                      QR Pass
-                    </Button>
-                  </td>
+      {/* Bookings Table */}
+      <Reveal y={18} duration={0.8}>
+        <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <h3 className="display text-lg text-white tracking-tight flex items-center gap-2.5">
+              <CalendarCheck className="w-5 h-5 text-cyan-400" />
+              Reservation Ledger
+            </h3>
+            <Badge variant="cyan" size="sm" dot>{filtered.length} TRIPS</Badge>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-white/10 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                  <th className="pb-3 pr-4 whitespace-nowrap">Booking ID</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Vehicle</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Guest</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Host</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Duration</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Total Fare</th>
+                  <th className="pb-3 pr-4 whitespace-nowrap">Status</th>
+                  <th className="pb-3 text-right whitespace-nowrap">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-white/[0.05]">
+                {filtered.map((b) => (
+                  <tr key={b.id} className="hover:bg-white/[0.03] transition-colors">
+                    <td className="py-3.5 pr-4 font-mono font-bold text-cyan-400 whitespace-nowrap">#{b.id}</td>
+                    <td className="py-3.5 pr-4 font-bold text-white">{b.carName}</td>
+                    <td className="py-3.5 pr-4 text-slate-300">{b.guestName}</td>
+                    <td className="py-3.5 pr-4 text-slate-300">{b.hostName}</td>
+                    <td className="py-3.5 pr-4 text-slate-400 whitespace-nowrap">{b.days} Days</td>
+                    <td className="py-3.5 pr-4 font-mono font-bold text-emerald-400 whitespace-nowrap">₹{b.totalAmount?.toLocaleString('en-IN')}</td>
+                    <td className="py-3.5 pr-4">
+                      <Badge variant={b.status === 'CONFIRMED' ? 'cyan' : b.status === 'COMPLETED' ? 'emerald' : 'rose'} size="sm">
+                        {b.status}
+                      </Badge>
+                    </td>
+                    <td className="py-3.5 text-right space-x-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        icon={QrCode}
+                        onClick={() => setSelectedTicket(b)}
+                      >
+                        QR Pass
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </Reveal>
 
       <Modal
         isOpen={!!selectedTicket}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Users, Gauge, Fuel, Zap, MapPin, Sparkles, ShieldCheck, ArrowRight, Play } from 'lucide-react';
+import { Heart, Users, Gauge, Fuel, MapPin, Zap, ArrowUpRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useCars } from '../../context/CarContext';
 import Rating from '../common/Rating';
@@ -12,42 +12,28 @@ export default function CarCard({ car, enable3DTilt = true }) {
   const favorite = isFavorite(car.id);
   const [isHovered, setIsHovered] = useState(false);
 
+  const cover = car.images?.[0] || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80';
+
   const cardContent = (
     <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group rounded-3xl bg-dark-900/80 border border-white/10 overflow-hidden backdrop-blur-xl transition-all duration-300 hover:border-cyan-500/40 hover:shadow-glow-cyan flex flex-col h-full relative"
+      className="group relative rounded-2xl bg-dark-900/50 border border-white/[0.07] overflow-hidden backdrop-blur-xl transition-all duration-500 hover:border-cyan-500/25 hover:shadow-card-hover flex flex-col h-full"
     >
-      {/* Image Container with Dynamic Movement on Hover */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-dark-950">
-        <motion.img
-          src={car.images?.[0] || "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80"}
+      {/* ── Image ─────────────────────────────────────────── */}
+      <div className="relative aspect-[16/11] overflow-hidden bg-dark-950 car-zoom">
+        <img
+          src={cover}
           alt={`${car.brand} ${car.model}`}
-          animate={{
-            scale: isHovered ? 1.08 : 1.0,
-            x: isHovered ? 4 : 0,
-            y: isHovered ? -2 : 0,
-          }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full h-full object-cover object-center will-change-transform"
           loading="lazy"
+          className="w-full h-full object-cover object-center will-change-transform"
         />
 
-        {/* Ambient Moving Shimmer Light Sweep on Hover */}
-        {isHovered && (
-          <motion.div
-            initial={{ x: '-100%' }}
-            animate={{ x: '200%' }}
-            transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none skew-x-12"
-          />
-        )}
+        {/* Gradient */}
+        <div className="absolute inset-0 bg-gradient-to-t from-dark-950/95 via-dark-950/15 to-black/40 pointer-events-none" />
 
-        {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-dark-950/90 via-transparent to-black/30 pointer-events-none" />
-
-        {/* Top Badges */}
-        <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 z-10">
+        {/* Top badges */}
+        <div className="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
           <Badge
             variant={
               car.category === 'Supercar' ? 'rose' :
@@ -59,15 +45,12 @@ export default function CarCard({ car, enable3DTilt = true }) {
           >
             {car.category}
           </Badge>
-
           {car.isSuperhost && (
-            <Badge variant="superhost" size="sm">
-              SUPERHOST
-            </Badge>
+            <Badge variant="superhost" size="sm">SUPERHOST</Badge>
           )}
         </div>
 
-        {/* Favorite Heart Button with Scale Animation */}
+        {/* Favorite */}
         <motion.button
           whileTap={{ scale: 0.85 }}
           onClick={(e) => {
@@ -77,8 +60,8 @@ export default function CarCard({ car, enable3DTilt = true }) {
           }}
           className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all z-20 ${
             favorite
-              ? 'bg-rose-500/20 border border-rose-500/50 text-rose-400 scale-110'
-              : 'bg-dark-950/60 border border-white/15 text-slate-300 hover:text-white hover:scale-105'
+              ? 'bg-rose-500/20 border border-rose-500/50 text-rose-400'
+              : 'bg-dark-950/50 border border-white/15 text-slate-300 hover:text-white'
           }`}
           title={favorite ? "Remove from wishlist" : "Add to wishlist"}
           aria-label="Toggle Wishlist"
@@ -86,66 +69,68 @@ export default function CarCard({ car, enable3DTilt = true }) {
           <Heart className={`w-4 h-4 ${favorite ? 'fill-rose-500 text-rose-500' : ''}`} />
         </motion.button>
 
-        {/* Bottom City and Acceleration Strip */}
-        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-xs text-slate-300 font-medium">
-          <span className="flex items-center gap-1 bg-dark-950/80 px-2.5 py-0.5 rounded-lg border border-white/10 backdrop-blur-sm text-[11px]">
+        {/* Bottom strip */}
+        <div className="absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between text-[11px] font-medium">
+          <span className="flex items-center gap-1.5 bg-dark-950/70 px-2.5 py-1 rounded-full border border-white/10 backdrop-blur-sm text-slate-200">
             <MapPin className="w-3 h-3 text-cyan-400" />
             {car.location}
           </span>
-
           {car.acceleration && (
-            <span className="flex items-center gap-1 bg-dark-950/80 px-2.5 py-0.5 rounded-lg border border-white/10 backdrop-blur-sm text-[11px] font-mono text-cyan-300">
+            <span className="flex items-center gap-1.5 bg-dark-950/70 px-2.5 py-1 rounded-full border border-white/10 backdrop-blur-sm font-mono text-cyan-300">
               <Zap className="w-3 h-3 text-cyan-400" />
               {car.acceleration}
             </span>
           )}
         </div>
+
+        {/* Hover "VIEW" indicator */}
+        <div className="absolute inset-x-0 bottom-0 z-10 flex justify-center pb-4 opacity-0 translate-y-3 transition-all duration-500 ease-smooth group-hover:opacity-100 group-hover:translate-y-0 pointer-events-none">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-dark-950 bg-cyan-400/95 backdrop-blur px-4 py-1.5 rounded-full">
+            View Vehicle <ArrowUpRight className="w-3 h-3" />
+          </span>
+        </div>
       </div>
 
-      {/* Card Body */}
+      {/* ── Body ───────────────────────────────────────────── */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
         <div>
-          {/* Header Title & Rating */}
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="text-[11px] font-bold text-cyan-400 uppercase tracking-wider block">
-                {car.brand}
-              </span>
-              <h3 className="text-base sm:text-lg font-extrabold text-white group-hover:text-cyan-300 transition-colors line-clamp-1 font-display">
+              <span className="kicker text-cyan-400 block">{car.brand}</span>
+              <h3 className="display text-lg text-white group-hover:text-cyan-300 transition-colors line-clamp-1">
                 {car.model}
               </h3>
             </div>
             <Rating rating={car.rating} reviewsCount={car.reviewCount} size="sm" />
           </div>
 
-          {/* Quick Specs Grid with Micro-Transitions */}
-          <div className="grid grid-cols-3 gap-2 py-3 my-2 border-y border-white/5 text-[11px] text-slate-400">
-            <div className="flex items-center gap-1.5 truncate">
+          {/* Specs */}
+          <div className="flex items-center gap-4 py-3 mt-2 border-t border-white/[0.06] text-[11px] text-slate-400">
+            <span className="flex items-center gap-1.5 truncate">
               <Gauge className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span className="truncate">{car.transmission}</span>
-            </div>
-            <div className="flex items-center gap-1.5 truncate">
+            </span>
+            <span className="flex items-center gap-1.5 truncate">
               <Fuel className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span className="truncate">{car.fuel}</span>
-            </div>
-            <div className="flex items-center gap-1.5">
+            </span>
+            <span className="flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-              <span>{car.seats} Seats</span>
-            </div>
+              {car.seats} Seats
+            </span>
           </div>
         </div>
 
-        {/* Pricing Footer with Arrow Glide */}
+        {/* Price */}
         <div className="pt-2 flex items-baseline justify-between">
           <div>
-            <span className="text-lg sm:text-xl font-extrabold text-white tracking-tight font-display">
+            <span className="display text-xl text-white tracking-tight">
               ₹{car.pricePerDay.toLocaleString('en-IN')}
             </span>
-            <span className="text-xs text-slate-400 ml-1">/ day</span>
+            <span className="text-xs text-slate-500 ml-1">/ day</span>
           </div>
-
-          <span className="text-xs font-bold text-cyan-400 group-hover:translate-x-1.5 transition-transform inline-flex items-center gap-1">
-            Book Ride &rarr;
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition-all duration-300 inline-flex items-center gap-1">
+            Book Ride <ArrowUpRight className="w-3 h-3" />
           </span>
         </div>
       </div>
@@ -155,9 +140,7 @@ export default function CarCard({ car, enable3DTilt = true }) {
   return (
     <Link to={`/car/${car.id}`} className="block h-full">
       {enable3DTilt ? (
-        <Vehicle3DCard className="h-full">
-          {cardContent}
-        </Vehicle3DCard>
+        <Vehicle3DCard className="h-full">{cardContent}</Vehicle3DCard>
       ) : (
         cardContent
       )}

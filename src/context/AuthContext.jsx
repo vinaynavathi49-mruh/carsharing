@@ -184,6 +184,51 @@ export function AuthProvider({ children }) {
     setCurrentUser(null);
   }, []);
 
+  /**
+   * Google OAuth sign-in via Supabase popup flow.
+   * Opens the official Google Account Chooser in a popup, waits for the
+   * session to land in shared localStorage (storage event + polling), then
+   * hydrates the user profile from the profiles table (falling back to the
+   * Google identity metadata when the row isn't created yet).
+   */
+  const loginWithGoogle = useCallback(async () => {
+    if (!isSupabaseConfigured) {
+      return { success: false, error: 'Google sign-in is unavailable right now.' };
+    }
+    try {
+      const url = await authService.getGoogleOAuthUrl();
+      const width = 520;
+      const height = 640;
+      const left = Math.max(0, Math.round((window.screen.width - width) / 2));
+      const top = Math.max(0, Math.round((window.screen.height - height) / 2));
+      const popup = window.open(
+        url,
+        'driveShareGoogleAuth',
+        `width=${width},height=${height},left=${left},top=${top}`
+      );
+      if (!popup) {
+        return { success: false, error: 'Popup was blocked. Please allow popups for this site.' };
+      }
+
+      const session = await waitForGoogleSession();
+      if (!session) {
+        return { success: false, code: popup.closed ? 'popup-closed' : 'timeout' };
+      }
+
+      let user = normalizeOAuthUser(session.user);
+      try {
+        const { profile } = await authService.getCurrentProfile();
+        user = profile || user;
+      } catch (e) {
+        console.error('Failed to fetch Google profile', e);
+      }
+      setCurrentUser(user);
+      return { success: true, user };
+    } catch (err) {
+      return { success: false, error: err?.message || 'Google sign-in failed. Please try again.' };
+    }
+  }, []);
+
   // Demo switcher. Admin is NOT freely selectable via public registration;
   // this only flips between pre-seeded demo profiles (local/demo path).
   const switchRole = useCallback(
@@ -240,6 +285,7 @@ export function AuthProvider({ children }) {
     isAdmin: currentUser?.role === 'admin',
     loading,
     login,
+    loginWithGoogle,
     register,
     logout,
     switchRole,
@@ -263,6 +309,63 @@ function normalizeAuthUser(authUser) {
     verified: false,
     savedCarIds: []
   };
+}
+
+function normalizeOAuthUser(authUser) {
+  if (!authUser) return null;
+  const meta = authUser.user_metadata || {};
+  return {
+    id: authUser.id,
+    name: meta.full_name || meta.name || (authUser.email || '').split('@')[0] || 'Google Member',
+    email: authUser.email,
+    role: meta.role || 'guest',
+    avatar:
+      meta.avatar_url ||
+      'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
+    phone: meta.phone || '',
+    city: meta.city || 'Bengaluru',
+    joinedDate: 'Just now',
+    verified: true,
+    rating: 5.0,
+    tripsCount: 0,
+    savedCarIds: []
+  };
+}
+
+/**
+ * Resolves once a Supabase session appears after a popup OAuth flow, or with
+ * null after the popup flow ends without a session (user closed it / timeout).
+ */
+function waitForGoogleSession(timeoutMs = 120000) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const cleanup = () => {
+      clearInterval(poll);
+      clearTimeout(stale);
+      window.removeEventListener('storage', onStorage);
+    };
+    const finish = (session) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(session);
+    };
+
+    const onStorage = (e) => {
+      if (e.key && e.key.includes('auth-token')) {
+        supabase.auth.getSession().then(({ data }) => {
+          if (data.session) finish(data.session);
+        });
+      }
+    };
+    const poll = setInterval(async () => {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) finish(data.session);
+    }, 900);
+    const stale = setTimeout(() => finish(null), timeoutMs);
+
+    window.addEventListener('storage', onStorage);
+  });
 }
 
 export function useAuth() {

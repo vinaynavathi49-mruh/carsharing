@@ -42,29 +42,29 @@ export default function Modal({
             className="fixed inset-0 bg-dark-950/80 backdrop-blur-md transition-opacity"
           />
 
-          {/* Modal Dialog Card */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className={`relative w-full ${maxWidth} bg-dark-900 border border-white/15 rounded-2xl shadow-2xl overflow-hidden z-10 my-8`}
-          >
-            {/* Header */}
-            {(title || showClose) && (
-              <div className="flex items-start justify-between p-5 sm:p-6 border-b border-white/10">
-                <div>
-                  {title && (
-                    <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-                      {title}
-                    </h3>
-                  )}
-                  {subtitle && (
-                    <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                      {subtitle}
-                    </p>
-                  )}
-                </div>
+{/* Modal Dialog Card */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 24 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className={`relative w-full ${maxWidth} glass-card rounded-2xl shadow-card overflow-hidden z-10 my-8`}
+            >
+              {/* Header */}
+              {(title || showClose) && (
+                <div className="flex items-start justify-between p-5 sm:p-6 border-b border-white/10">
+                  <div>
+                    {title && (
+                      <h3 className="display text-xl sm:text-2xl text-white tracking-tight">
+                        {title}
+                      </h3>
+                    )}
+                    {subtitle && (
+                      <p className="kicker text-slate-500 mt-1.5">
+                        {subtitle}
+                      </p>
+                    )}
+                  </div>
                 {showClose && (
                   <button
                     onClick={onClose}

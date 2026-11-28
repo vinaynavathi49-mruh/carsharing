@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Kicker } from '../../components/common/SectionHeading';
+import Reveal from '../../components/motion/Reveal';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import { useToast } from '../../context/ToastContext';
@@ -24,142 +26,186 @@ export default function Contact() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
-      <div className="text-center max-w-2xl mx-auto space-y-3">
-        <Badge variant="cyan" size="sm">CONTACT & CONCIERGE</Badge>
-        <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight font-display">
-          We're here to help 24/7.
-        </h1>
-        <p className="text-sm text-slate-300">
-          Have questions about a reservation, hosting your fleet, or roadside assistance? Get in touch with our team.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        {/* Contact Info Cards */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="p-6 rounded-2xl bg-dark-900/80 border border-white/10 space-y-4">
-            <h3 className="text-base font-bold text-white uppercase tracking-wider">
-              Concierge Hotlines
-            </h3>
-
-            <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                <PhoneCall className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-xs text-slate-400 block">24/7 Roadside & Booking</span>
-                <strong className="text-sm text-white font-mono">+91 80 4000 8888</strong>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <Mail className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-xs text-slate-400 block">Email Support</span>
-                <strong className="text-sm text-white">concierge@driveshare.in</strong>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                <MapPin className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-xs text-slate-400 block">Headquarters</span>
-                <strong className="text-sm text-white">DriveShare Tower, 100ft Road, Indiranagar, Bengaluru 560038</strong>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 text-xs space-y-2">
-            <span className="font-bold flex items-center gap-1.5 text-cyan-300">
-              <Clock className="w-4 h-4" /> Average Response Time
-            </span>
-            <p className="text-slate-300">
-              Live in-app chat is responded to within <strong>3 minutes</strong>. Email inquiries answered within <strong>2 hours</strong>.
+    <div className="pb-20 sm:pb-28 bg-noise">
+      {/* Hero */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24">
+        <div className="text-center max-w-2xl mx-auto space-y-6">
+          <Reveal>
+            <Badge variant="cyan" size="sm">CONTACT & CONCIERGE</Badge>
+            <h1 className="display text-4xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-[1.03] mt-6">
+              We're here to help{' '}
+              <span className="gradient-text-accent">24/7.</span>
+            </h1>
+            <p className="text-sm sm:text-base text-slate-400 leading-relaxed mt-6">
+              Have questions about a reservation, hosting your fleet, or roadside assistance? Get in touch with our team.
             </p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Contact Info + Form */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 mt-16 sm:mt-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Contact Info Cards */}
+          <div className="lg:col-span-5 space-y-6">
+            <Reveal>
+              <div className="rounded-2xl glass-card p-7 sm:p-8">
+                <div className="flex items-center justify-between pb-5 border-b border-white/[0.07]">
+                  <h3 className="kicker text-slate-300">Concierge Hotlines</h3>
+                  <Badge variant="cyan" size="sm" dot>24/7</Badge>
+                </div>
+
+                <div className="space-y-5 pt-6">
+                  <div className="flex items-start gap-4">
+                    <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/25 shrink-0">
+                      <PhoneCall className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 block">24/7 Roadside & Booking</span>
+                      <strong className="text-sm text-white font-mono mt-1 block">+91 80 4000 8888</strong>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-4">
+                    <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 shrink-0">
+                      <Mail className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 block">Email Support</span>
+                      <strong className="text-sm text-white mt-1 block">concierge@driveshare.in</strong>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-4">
+                    <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/25 shrink-0">
+                      <MapPin className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 block">Headquarters</span>
+                      <strong className="text-sm text-white mt-1 block">DriveShare Tower, 100ft Road, Indiranagar, Bengaluru 560038</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <div className="rounded-2xl p-7 sm:p-8 border border-cyan-500/25 bg-cyan-500/[0.06]">
+                <div className="flex items-center gap-3 pb-5 border-b border-cyan-500/15">
+                  <span className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/25 shrink-0">
+                    <Clock className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <span className="kicker text-cyan-300 block">Average Response Time</span>
+                    <span className="text-xs text-slate-400 mt-0.5 block">Live chat vs. email</span>
+                  </div>
+                </div>
+                <div className="space-y-4 mt-5">
+                  <div className="flex items-start gap-3">
+                    <MessageSquare className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      Live in-app chat is responded to within <strong className="text-white">3 minutes</strong>.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Mail className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      Email inquiries are answered within <strong className="text-white">2 hours</strong>.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5 mt-5 text-xs text-slate-400">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Every conversation is handled by a verified DriveShare concierge.</span>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* Contact Form */}
+          <div className="lg:col-span-7">
+            <Reveal delay={0.05}>
+              <div className="rounded-3xl glass-panel p-6 sm:p-10 border border-white/10">
+                <div className="mb-8">
+                  <Kicker className="text-cyan-400 block mb-3">Write to Us</Kicker>
+                  <h3 className="display text-2xl sm:text-3xl text-white">Send Us a Message</h3>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                      <label className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 block mb-2">
+                        Your Full Name
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Rahul Sharma"
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        className="w-full bg-dark-950/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-400/70 focus:ring-1 focus:ring-cyan-500/30 transition-all"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 block mb-2">
+                        Email Address
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        placeholder="rahul@example.com"
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        className="w-full bg-dark-950/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-400/70 focus:ring-1 focus:ring-cyan-500/30 transition-all"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 block mb-2">
+                      Topic / Subject
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Booking Inquiry / Host Onboarding / Partnership"
+                      value={form.subject}
+                      onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                      className="w-full bg-dark-950/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-400/70 focus:ring-1 focus:ring-cyan-500/30 transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 block mb-2">
+                      Your Message
+                    </label>
+                    <textarea
+                      rows={4}
+                      required
+                      placeholder="How can our concierge team assist you today?"
+                      value={form.message}
+                      onChange={(e) => setForm({ ...form, message: e.target.value })}
+                      className="w-full bg-dark-950/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-400/70 focus:ring-1 focus:ring-cyan-500/30 transition-all"
+                    />
+                  </div>
+
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    loading={isSubmitting}
+                    className="w-full font-bold"
+                    icon={Send}
+                  >
+                    Send Message
+                  </Button>
+                </form>
+              </div>
+            </Reveal>
           </div>
         </div>
-
-        {/* Contact Form */}
-        <div className="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-dark-900 border border-white/15 shadow-2xl">
-          <h3 className="text-lg font-bold text-white mb-6">Send Us a Message</h3>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1.5">
-                  Your Full Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Rahul Sharma"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full bg-dark-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1.5">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  required
-                  placeholder="rahul@example.com"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full bg-dark-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1.5">
-                Topic / Subject
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Booking Inquiry / Host Onboarding / Partnership"
-                value={form.subject}
-                onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                className="w-full bg-dark-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1.5">
-                Your Message
-              </label>
-              <textarea
-                rows={4}
-                required
-                placeholder="How can our concierge team assist you today?"
-                value={form.message}
-                onChange={(e) => setForm({ ...form, message: e.target.value })}
-                className="w-full bg-dark-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              loading={isSubmitting}
-              className="w-full shadow-glow-cyan font-bold"
-              icon={Send}
-            >
-              Send Message
-            </Button>
-          </form>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }
